@@ -1,0 +1,180 @@
+function Partners() {
+  const marcas = [
+    ['🍼', 'Pampers', 'Apoio à primeira infância e doação de itens essenciais.'],
+    ['👟', 'Bibi Calçados', 'Doação de calçados e apoio ao desenvolvimento juvenil.'],
+    ['🌱', 'Itaú Social', 'Educação financeira e formação profissional.'],
+    ['⭐', 'Estrela', 'Brinquedos, jogos e atividades inclusivas.'],
+    ['🧱', 'LEGO Foundation', 'Criatividade, raciocínio lógico e tecnologia.'],
+    ['🌿', 'Natura', 'Autocuidado, autoestima e valorização pessoal.']
+  ];
+
+  const participacoes = [
+    ['💼', 'Vagas Afirmativas', 'Ofereça oportunidades de primeiro emprego e jovem aprendiz.'],
+    ['🎁', 'Doação de Produtos', 'Contribua com materiais escolares, roupas, calçados e itens essenciais.'],
+    ['🤝', 'Mentoria Voluntária', 'Compartilhe conhecimentos e experiências com os jovens.']
+  ];
+
+  return <>
+    <PageHero
+      eyebrow="🌸 Rede de Transformação & Amor"
+      title={<>Nossos <span>Parceiros & Apoiadores</span> 🤝</>}
+      sub="Conectamos empresas, instituições e pessoas que acreditam em um futuro com mais dignidade e oportunidades."
+    />
+
+    <div className="wrap stats">
+      {[['120+', 'Empresas Aliadas'], ['2.4k', 'Jovens Formados'], ['15k+', 'Kits e Doações'], ['450+', 'Horas de Mentoria']].map(item =>
+        <div className="stat" key={item[1]}>
+          <b>{item[0]}</b>
+          <small>{item[1]}</small>
+        </div>
+      )}
+    </div>
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="✨ MARCAS QUE INSPIRAM" title="Marcas que Compartilham Nossos Sonhos 🧸🎨" />
+
+      <div className="cards three">
+        {marcas.map(marca =>
+          <article className="pillar brand-card" key={marca[1]}>
+            <span className="big-emoji">{marca[0]}</span>
+            <h3>{marca[1]}</h3>
+            <p>{marca[2]}</p>
+          </article>
+        )}
+      </div>
+    </section>
+
+    <section className="partner-testimonial wrap">
+      <img src={photos.team} alt="Equipe reunida" />
+      <div>
+        <span className="eyebrow">💬 HISTÓRIA DE PARCERIA</span>
+        <h2>Parcerias que transformam realidades</h2>
+        <p>
+          “Receber jovens e apoiar suas trajetórias é uma oportunidade
+          de construir uma cultura de empatia, desenvolvimento e inovação.”
+        </p>
+        <b>Equipe parceira Youth Soul</b>
+      </div>
+    </section>
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="🌈 CONEXÃO MULTIDISCIPLINAR" title="Nossa Rede Comunitária" />
+
+      <div className="cards three">
+        <article className="pillar">
+          <h3>🧠 Cuidado Técnico</h3>
+          <p>Assistentes sociais e psicólogos oferecendo acolhimento e orientação.</p>
+        </article>
+        <article className="pillar">
+          <h3>🏡 Famílias & Lares</h3>
+          <p>Cooperação com organizações e redes de apoio.</p>
+        </article>
+        <article className="pillar">
+          <h3>📢 Vozes Solidárias</h3>
+          <p>Criadores de conteúdo que divulgam campanhas e iniciativas.</p>
+        </article>
+      </div>
+    </section>
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="🌱 FORMAS DE COLABORAR" title="Como Sua Empresa Pode Participar" />
+
+      <div className="cards three">
+        {participacoes.map(item =>
+          <article className="pillar" key={item[1]}>
+            <span className="big-emoji">{item[0]}</span>
+            <h3>{item[1]}</h3>
+            <p>{item[2]}</p>
+            <a href="/contato">Quero participar →</a>
+          </article>
+        )}
+      </div>
+    </section>
+
+    <CTA title="Sua marca quer mudar vidas conosco? 💗" />
+  </>;
+}
+
+
+function Shop() {
+    const [cart, setCart] = useState([]);
+    const [filter, setFilter] = useState('Todos');
+    const [checkout, setCheckout] = useState(false);
+    const [orderSent, setOrderSent] = useState(false);
+
+    const add = (product) => {
+        setCart(current => {
+            const existing = current.find(item => item.name === product.name);
+
+            if (existing) {
+                return current.map(item =>
+                    item.name === product.name
+                        ? { ...item, quantity: item.quantity + 1 }
+                        : item
+                );
+            }
+
+            return [...current, { ...product, quantity: 1 }];
+        });
+
+        setCheckout(false);
+        setOrderSent(false);
+    };
+
+    const changeQuantity = (name, amount) => {
+        setCart(current =>
+            current
+                .map(item =>
+                    item.name === name
+                        ? { ...item, quantity: item.quantity + amount }
+                        : item
+                )
+                .filter(item => item.quantity > 0)
+        );
+    };
+
+    const remove = (name) => {
+        setCart(current => current.filter(item => item.name !== name));
+    };
+
+    const totalItems = cart.reduce(
+        (total, item) => total + item.quantity, 0
+    );
+
+    const confirmOrder = (e) => {
+        e.preventDefault();
+
+        if (cart.length === 0) return;
+
+        setOrderSent(true);
+        setCheckout(false);
+        setCart([]);
+    };
+
+    return <>
+        <div className="shop-banner wrap">
+            <span className="eyebrow">✨ 100% Solidária</span>
+            <div className="logo-alma">
+                <img src="/alma-livre-logo.png" alt="Alma Livre — Youth Soul" />
+            </div>
+            <div className="chips">
+                <span>💗 100% Social & Ético</span>
+                <span>🌿 Moda Consciente & Estilo Fofo</span>
+                <span>✨ Transformação Juvenil</span>
+            </div>
+        </div>
+
+        <section className="shop-hero wrap">
+            <span className="eyebrow">🌱 Lojinha Oficial do Futuro</span>
+            <h1>Vista a liberdade de <span>sonhar bem alto!</span> ✨</h1>
+            <p>
+                Cada camiseta, boné e ecobag carrega uma pitada gigante de carinho!
+                100% do lucro líquido vira moradia segura, afeto e aulas incríveis
+                para jovens que completam 18 anos e ganham asas para o mundo.
+            </p>
+
+            <div className="chips">
+                <span>🌱 100% Algodão Puro</span>
+                <span>🧵 Costura Ética Local</span>
+                <span>♻️ 100% Revertido</span>
+            </div>

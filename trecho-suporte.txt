@@ -1,0 +1,50 @@
+    <section className="section wrap">
+      <SectionTitle eyebrow="🕊️ HISTÓRIAS DE TRANSFORMAÇÃO" title="Histórias de quem já abriu as asas" />
+
+      <div className="cards three">
+        <article className="story-card">
+          <h3>Amanda S., 19 anos</h3>
+          <b>Assistente de Sucesso do Cliente</b>
+          <p>“Com orientação e apoio, consegui me preparar para minha primeira oportunidade profissional.”</p>
+        </article>
+        <article className="story-card">
+          <h3>Kauan M., 17 anos</h3>
+          <b>Jovem Aprendiz Administrativo</b>
+          <p>“Aprendi a organizar meus objetivos e a acreditar nas minhas capacidades.”</p>
+        </article>
+        <article className="story-card">
+          <h3>Larissa B., 20 anos</h3>
+          <b>Desenvolvedora Web Júnior</b>
+          <p>“A capacitação abriu caminhos para que eu pudesse iniciar minha carreira.”</p>
+        </article>
+      </div>
+    </section>
+
+    <CTA title="Seu futuro tem espaço para florescer. Conte com a Youth Soul!" />
+  </>;
+}
+
+
+function Partners() {
+  const marcas = [
+    ['🍼', 'Pampers', 'Apoio à primeira infância e doação de itens essenciais.'],
+    ['👟', 'Bibi Calçados', 'Doação de calçados e apoio ao desenvolvimento juvenil.'],
+    ['🌱', 'Itaú Social', 'Educação financeira e formação profissional.'],
+    ['⭐', 'Estrela', 'Brinquedos, jogos e atividades inclusivas.'],
+    ['🧱', 'LEGO Foundation', 'Criatividade, raciocínio lógico e tecnologia.'],
+    ['🌿', 'Natura', 'Autocuidado, autoestima e valorização pessoal.']
+  ];
+
+  const participacoes = [
+    ['💼', 'Vagas Afirmativas', 'Ofereça oportunidades de primeiro emprego e jovem aprendiz.'],
+    ['🎁', 'Doação de Produtos', 'Contribua com materiais escolares, roupas, calçados e itens essenciais.'],
+    ['🤝', 'Mentoria Voluntária', 'Compartilhe conhecimentos e experiências com os jovens.']
+  ];
+
+  return <>
+    <PageHero
+      eyebrow="🌸 Rede de Transformação & Amor"
+      title={<>Nossos <span>Parceiros & Apoiadores</span> 🤝</>}
+      sub="Conectamos empresas, instituições e pessoas que acreditam em um futuro com mais dignidade e oportunidades."
+    />
+
