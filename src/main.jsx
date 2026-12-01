@@ -70,9 +70,426 @@ function Home() {
     </>;
 }
 function About() { return <><PageHero eyebrow="✨ NOSSA ORIGEM & ESSÊNCIA ✨" title={<>Quem é a <span>Youth Soul?</span> 🎈</>} sub="Nascemos de uma inquietação cheia de amor: como transformar vidas em transição de acolhimento em trajetórias de coragem, liberdade e protagonismo? Existimos para reescrever finais e entrelaçar corações para sempre." /><div className="wrap chips"><span>🛡️ Acolhimento Humanizado</span><span>🚀 Autonomia aos 21 anos</span><span>🤝 Vínculos Afetivos Reais</span></div><section className="section wrap"><SectionTitle eyebrow="✦ EXPERIÊNCIA SENSORIAL ✦" title="A Geometria dos Nossos Sentimentos" sub="Toque nas notas musicais para sentir a vibração das nossas palavras-chave! 🎶" /><div className="cards two"><article className="feature-card aqua"><span className="eyebrow">Y•O•U•T•H</span><h3>Juventude Viva</h3><p>O pulsar destemido de quem tem o mundo inteiro pela frente. Não vemos a maioridade como o encerramento de um ciclo assistencial, mas como a decolagem radiante de um projeto de vida único.</p><b>94%</b><small>Taxa de inserção universitária e profissional dos nossos formandos.</small></article><article className="feature-card rose"><span className="eyebrow">S•O•U•L</span><h3>Alma & Sentimento</h3><p>O invisível que sustenta o visível. Cuidado genuíno, abraço que abriga sem exigir garantias, escuta sem réplicas moralistas e dignidade humana respeitada em cada detalhe diário.</p><b>100%</b><small>Acompanhamento terapêutico e apoio socioemocional individualizado.</small></article></div></section><section className="section wrap"><SectionTitle eyebrow="NOSSA ESTRATÉGIA & AFETO" title="Nossa Tríade de Propósito 🌟" /><div className="cards three">{[['Nossa Missão', 'Garantir que jovens em acolhimento institucional tenham acesso à educação emocional, moradia autônoma e oportunidades reais, rompendo ciclos de vulnerabilidade.', 'aqua'], ['Nossa Visão', 'Ser referência nacional na transição segura aos 21 anos, criando redes comunitárias onde nenhum jovem enfrente o mundo sozinho.', 'rose'], ['Princípios Guias', 'O amor, respeito, ética, escuta ativa, protagonismo juvenil e transparência conduzem cada passo da nossa rede.', 'gold']].map(x => <article className={`pillar ${x[2]}`}><h3>{x[0]}</h3><p>{x[1]}</p></article>)}</div></section><section className="story wrap"><img src={photos.team} /><div><span className="eyebrow">✦ NOSSA COMUNIDADE EM AÇÃO ✦</span><h2>Acreditamos que ninguém floresce isolado. 🌱</h2><p>Acolhimento é construção coletiva. Nossa rede reúne pessoas comprometidas com o desenvolvimento integral, o respeito e a autonomia de cada jovem.</p><div className="stats-inline"><b>+350 <small>Jovens já impactados</small></b><b>100% <small>Afeto & responsabilidade</small></b></div></div></section><section className="section wrap"><SectionTitle eyebrow="CONHEÇA QUEM FAZ ACONTECER" title={<>Squad 4K <span>💞</span></>} /><div className="cards four">{[['Ana Laura Paulino Oliveira', 'Estratégia & Parcerias'], ['Eloize Oliveira Müzel', 'Acolhimento & Comunidade'], ['Isabelly Oliveira do Carmo', 'Design & Alma Livre'], ['Maria Eduarda da Silva Dias', 'Operações & Pedagogia']].map((x, i) => <article className="person"><img className="person-photo" src={photos.founders[i]} alt={`Foto de ${x[0]}`} /><h3>{x[0]}</h3><b>{x[1]}</b><p>Construindo oportunidades com empatia, criatividade e compromisso social.</p></article>)}</div></section><CTA title="Venha construir esse futuro de mãos dadas com a gente! 🌈" /></> }
-function Initiatives() { let events = [['Páscoa Encantada 🐰', 'Uma oficina cheia de cooperação onde ninguém fica para trás!', '280', '100%', 'Abril Solidário', photos.art], ['Arraiá da Esperança 🌽', 'Tradição que une o coração de todo Brasil em uma celebração de acolhimento.', '520+', '8 Abrigos', 'Junho Junino', photos.event], ['Dia das Crianças com Arte', 'Um festival sensorial com liberdade criativa, brinquedos e muito amor.', '315', '12 Mentores', 'Arte, infância e autonomia', photos.kids], ['Natal dos Sonhos', 'Cada detalhe é carinho que aquece e transforma histórias.', '180', '4 Lares', 'Dezembro Solidário', photos.group]]; return <><PageHero eyebrow="💗 Ações que Conectam Corações" title={<>Nossas <span>Iniciativas Sociais</span> 🎪</>} sub="Criamos momentos mágicos de acolhimento, arte, brincadeira e dignidade para crianças e adolescentes em serviços de acolhimento institucional. Cada sorriso é uma ponte para um amanhã brilhante!" /><div className="wrap filters"><button className="selected">Todos os Eventos</button><button>Datas Especiais</button><button>Conscientização</button></div><section className="wrap cards two event-grid">{events.map(e => <article className="event-card"><img src={e[5]} /><div className="event-content"><span className="eyebrow">{e[4]}</span><h3>{e[0]}</h3><p>{e[1]}</p><div className="event-stats"><span>🌟 {e[2]} <small>Jovens e crianças</small></span><span>💗 {e[3]} <small>Rede de apoio</small></span></div><a href="/contato">Ver Fotos / Memórias →</a></div></article>)}</section><section className="love-age wrap"><div className="love-age-copy"><span className="eyebrow">🌈 AFETO, CUIDADO E RESPEITO</span><h2>O Amor Não Tem Idade <span>💛</span></h2><p>Carinho, proteção e oportunidades fazem diferença em todas as fases da vida. Cada criança e adolescente merece ser acolhido com respeito, ter sua história valorizada e encontrar espaço para crescer, brincar e sonhar.</p><div className="love-tags"><span>💗 Vínculos verdadeiros</span><span>🌱 Respeito às histórias</span><span>🎨 Infância com afeto</span></div></div><div className="love-age-art"><img src={photos.kids} alt="Crianças participando de uma atividade" /><span>✨ Todo mundo merece amor!</span></div></section><CTA title="Quer ser um voluntário em nossas iniciativas festivas?" /> </> }
-function Support() { return <><PageHero eyebrow="🌱 SEU FUTURO COMEÇA AQUI" title={<>Apoio aos Jovens: <span>Seu futuro começa com acolhimento e asas</span></>} sub="Apoiamos jovens de 14 a 21 anos em sua jornada de autonomia, com oportunidades, escuta e ferramentas para construir novos caminhos." /><section className="section wrap"><SectionTitle eyebrow="💖 CAMINHOS PARA FLORESCER" title="Você não precisa caminhar sozinho" /><div className="cards three">{[['🧠', 'Acolhimento psicológico', 'Escuta humanizada e acompanhamento socioemocional.'], ['🎓', 'Capacitação profissional', 'Cursos, oficinas e preparação para o primeiro emprego.'], ['💼', 'Oportunidades de trabalho', 'Conexão com empresas parceiras e vagas afirmativas.'], ['🏡', 'Moradia e autonomia', 'Orientação para a transição à vida independente.'], ['🤝', 'Mentoria individual', 'Pessoas voluntárias acompanhando sua trajetória.'], ['🌟', 'Desenvolvimento pessoal', 'Autoconhecimento, autoestima e projeto de vida.']].map(x => <article className="pillar"><span className="big-emoji">{x[0]}</span><h3>{x[1]}</h3><p>{x[2]}</p></article>)}</div></section><section className="support-form wrap"><div><span className="eyebrow">💌 DÊ O PRIMEIRO PASSO</span><h2>Vamos construir seu próximo capítulo?</h2><p>Conte um pouquinho sobre você. Nossa equipe vai entrar em contato com acolhimento e respeito.</p><img src={photos.group} /></div><form onSubmit={e => { e.preventDefault(); alert('Inscrição recebida! Em breve nossa equipe entrará em contato.') }}><label>Seu nome<input required placeholder="Como podemos te chamar?" /></label><label>Seu e-mail<input type="email" required placeholder="voce@email.com" /></label><label>Telefone / WhatsApp<input placeholder="(11) 99999-9999" /></label><label>Como podemos ajudar?<select><option>Selecione uma opção</option><option>Capacitação profissional</option><option>Primeiro emprego</option><option>Acolhimento e mentoria</option><option>Moradia e autonomia</option></select></label><label className="full">Conte um pouco sobre você<textarea rows="4" placeholder="Escreva aqui sua mensagem..." /></label><button className="btn btn-primary full">Enviar minha inscrição <Send size={15} /></button><small>Seus dados serão tratados com cuidado e responsabilidade.</small></form></section><CTA title="Seu futuro tem espaço para florescer. Conte com a Youth Soul!" /> </> }
-function Partners() { let brands = [['🍼 Primeira Infância', 'Pampers', 'Suporte integral e carinhoso com envio periódico de fraldas hipoalergênicas e itens essenciais.', '+180 bebês protegidos'], ['👟 Conforto & Estilo', 'Bibi Calçados', 'Doação contínua de tênis e sapatos para que cada jovem dê passos firmes.', '3.200 pares distribuídos'], ['🌱 Autonomia Jovem', 'Itaú Social', 'Formação em educação financeira, orçamento pessoal e microbolsas.', '840 aprendizes capacitados'], ['⭐ Lúdico & Afeto', 'Estrela', 'Revitalização de brinquedotecas e doação de jogos inclusivos.', '35 brinquedotecas reequipadas'], ['🧱 Criatividade STEM', 'LEGO Foundation', 'Laboratórios de raciocínio lógico, robótica e pensamento inovador.', '12 laboratórios ativos'], ['🌿 Autoestima & Cuidado', 'Natura', 'Oficinas de autocuidado e kits para fortalecer a identidade juvenil.', '5.100 kits entregues']]; return <><PageHero eyebrow="🌸 Rede de Transformação & Amor 💖" title={<>Nossos <span>Parceiros & Apoiadores</span> 🤝</>} sub="Conectamos grandes corporações, institutos visionários e corações generosos para construir trilhas sólidas de dignidade, autonomia e futuro feliz." /><div className="wrap stats">{[['120+', 'Empresas Aliadas'], ['2.4k', 'Jovens Formados'], ['15k+', 'Kits & Doações'], ['450+', 'Horas Mentoria']].map(x => <div className="stat"><b>{x[0]}</b><small>{x[1]}</small></div>)}</div><section className="section wrap"><SectionTitle eyebrow="✨ MARCAS QUE INSPIRAM" title="Marcas que Compartilham Nossos Sonhos 🧸🎨" /><div className="cards three">{brands.map(b => <article className="pillar brand-card"><span>{b[0]}</span><h3>{b[1]}</h3><p>{b[2]}</p><small>✦ {b[3]}</small></article>)}</div></section><section className="section wrap"><SectionTitle eyebrow="🤝 CONEXÃO MULTIDISCIPLINAR" title="Nossa Rede Comunitária 🌈" /><div className="cards three">{[['Cuidado Técnico', 'Assistentes sociais e psicólogos oferecendo acolhimento e acompanhamento psicossocial.'], ['Famílias & Lares', 'Cooperação com grupos de apoio e frentes de cuidado.'], ['Vozes Solidárias', 'Criadores de conteúdo engajados que amplificam campanhas e espalham esperança.']].map(x => <article className="pillar"><h3>{x[0]}</h3><p>{x[1]}</p></article>)}</div></section><section className="section wrap"><SectionTitle eyebrow="🌱 FORMAS DE COLABORAR" title="Como Sua Empresa Pode Participar" /><div className="cards three">{[['💼', 'Vagas Afirmativas', 'Abra as portas da sua organização e ofereça oportunidades para jovens preparados.'], ['🎁', 'Doação de Produtos & Insumos', 'Seja um fornecedor de alegria: produtos escolares, roupas, calçados e materiais.'], ['🤝', 'Mentoria', 'Mobilize seu time para vivências práticas, oficinas e rodas de conversa.']].map(x => <article className="pillar"><span className="big-emoji">{x[0]}</span><h3>{x[1]}</h3><p>{x[2]}</p><a href="/contato">Quero participar →</a></article>)}</div></section><section className="section wrap"><SectionTitle eyebrow="💬 HISTÓRIAS QUE INSPIRAM" title="Quem caminha com a Youth Soul" sub="Relatos de pessoas que acreditam que cuidado e oportunidade transformam trajetórias." /><div className="cards three testimonials"><article className="testimonial"><span>★★★★★</span><p>“Espaço reservado para inserir um depoimento real de uma pessoa voluntária.”</p><b>— Depoimento de voluntário(a)</b></article><article className="testimonial"><span>★★★★★</span><p>“Espaço reservado para inserir um depoimento real de uma empresa parceira.”</p><b>— Depoimento de parceiro(a)</b></article><article className="testimonial"><span>★★★★★</span><p>“Espaço reservado para inserir um depoimento real de um jovem participante.”</p><b>— Depoimento de jovem participante</b></article></div></section><CTA title="Sua marca quer mudar vidas conosco? 💗" /></> }
+
+function Initiatives() {
+  const [filtro, setFiltro] = useState('Todos os Eventos');
+
+  const eventos = [
+    { nome: 'Páscoa Encantada 🐰', categoria: 'Datas Especiais', descricao: 'Uma oficina cheia de cooperação, brincadeiras e carinho.', imagem: photos.art, data: 'Abril Solidário' },
+    { nome: 'Arraiá da Esperança 🌽', categoria: 'Datas Especiais', descricao: 'Uma celebração de acolhimento, cultura e alegria.', imagem: photos.event, data: 'Junho Junino' },
+    { nome: 'Dia das Crianças com Arte', categoria: 'Datas Especiais', descricao: 'Um festival de criatividade, brinquedos e liberdade.', imagem: photos.kids, data: 'Outubro Especial' },
+    { nome: 'Natal dos Sonhos 🎄', categoria: 'Datas Especiais', descricao: 'Um Natal cheio de afeto, presentes e esperança.', imagem: photos.group, data: 'Dezembro Solidário' },
+    { nome: 'Conscientização e Acolhimento', categoria: 'Conscientização', descricao: 'Campanhas de respeito, inclusão e valorização de histórias.', imagem: photos.team, data: 'Campanha permanente' }
+  ];
+
+  const eventosFiltrados = eventos.filter(evento =>
+    filtro === 'Todos os Eventos' || evento.categoria === filtro
+  );
+
+  return <>
+    <PageHero
+      eyebrow="💗 Ações que Conectam Corações"
+      title={<>Nossas <span>Iniciativas Sociais</span> 🎪</>}
+      sub="Criamos momentos de acolhimento, arte, brincadeira e dignidade para crianças e adolescentes. Cada sorriso é uma ponte para um amanhã brilhante!"
+    />
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="🌈 NOSSAS AÇÕES" title="Eventos e campanhas" />
+
+      <div className="filters">
+        {['Todos os Eventos', 'Datas Especiais', 'Conscientização'].map(opcao =>
+          <button
+            key={opcao}
+            className={filtro === opcao ? 'selected' : ''}
+            onClick={() => setFiltro(opcao)}
+          >
+            {opcao}
+          </button>
+        )}
+      </div>
+
+      <div className="cards two event-grid">
+        {eventosFiltrados.map(evento =>
+          <article className="event-card" key={evento.nome}>
+            <img src={evento.imagem} alt={evento.nome} />
+            <div className="event-content">
+              <span className="eyebrow">{evento.data}</span>
+              <h3>{evento.nome}</h3>
+              <p>{evento.descricao}</p>
+              <a href="/contato">Quero participar →</a>
+            </div>
+          </article>
+        )}
+      </div>
+    </section>
+
+    <section className="love-age wrap">
+      <div className="love-age-copy">
+        <span className="eyebrow">🌈 AFETO, CUIDADO E RESPEITO</span>
+        <h2>O Amor Não Tem Idade 💛</h2>
+        <p>
+          Crianças maiores e adolescentes também precisam de oportunidades,
+          vínculos afetivos e acolhimento. A idade não diminui o direito de
+          receber carinho e construir uma família.
+        </p>
+
+        <div className="myths-section">
+          <article>
+            <h3>❌ Mito: adolescentes não criam vínculos profundos.</h3>
+            <p>
+              <b>Realidade:</b> adolescentes podem construir relações
+              profundas, conscientes e duradouras quando recebem respeito,
+              estabilidade e escuta.
+            </p>
+          </article>
+
+          <article>
+            <h3>❌ Mito: separar irmãos facilita a integração.</h3>
+            <p>
+              <b>Realidade:</b> o vínculo entre irmãos pode representar
+              segurança emocional e continuidade da própria história.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div className="love-age-art">
+        <img src={photos.kids} alt="Crianças em atividade" />
+        <span>✨ Todo mundo merece amor!</span>
+      </div>
+    </section>
+
+    <section className="section wrap">
+      <SectionTitle
+        eyebrow="💗 NOSSO COMPROMISSO"
+        title="Como a Youth Soul ajuda?"
+        sub="Promovemos acolhimento, informação, respeito e oportunidades para crianças, adolescentes e jovens."
+      />
+      <div className="cards three">
+        <article className="pillar">
+          <h3>🤝 Acolhimento</h3>
+          <p>Fortalecimento de vínculos e apoio emocional.</p>
+        </article>
+        <article className="pillar">
+          <h3>📚 Informação</h3>
+          <p>Campanhas de conscientização e combate a preconceitos.</p>
+        </article>
+        <article className="pillar">
+          <h3>🌱 Oportunidades</h3>
+          <p>Desenvolvimento e preparação para a autonomia.</p>
+        </article>
+      </div>
+    </section>
+
+    <p className="legal-note wrap">
+      A Youth Soul não realiza nem intermedeia adoções. Os processos
+      de adoção são conduzidos pelas autoridades competentes, conforme
+      as regras legais e o Sistema Nacional de Adoção e Acolhimento.
+    </p>
+
+    <CTA title="Quer ser um voluntário em nossas iniciativas?" />
+  </>;
+}
+
+
+function Support() {
+  const [filtro, setFiltro] = useState('Todos');
+  const [enviado, setEnviado] = useState(false);
+
+  const oportunidades = [
+    { titulo: 'Comunicação e Postura Profissional', tipo: 'Cursos Gratuitos', descricao: 'Curso gratuito para desenvolver comunicação e postura no ambiente profissional.' },
+    { titulo: 'Jovem Aprendiz - Atendimento', tipo: 'Jovem Aprendiz', descricao: 'Oportunidade para desenvolver experiência com atendimento ao público.' },
+    { titulo: 'Introdução à Tecnologia', tipo: 'Cursos Gratuitos', descricao: 'Aprenda conceitos básicos de programação e tecnologia.' },
+    { titulo: 'Mentoria de Autonomia Financeira', tipo: 'Mentorias', descricao: 'Orientação sobre organização financeira e planejamento de vida.' }
+  ];
+
+  const oportunidadesFiltradas = oportunidades.filter(item =>
+    filtro === 'Todos' || item.tipo === filtro
+  );
+
+  function enviarInscricao(event) {
+    event.preventDefault();
+    setEnviado(true);
+    event.target.reset();
+  }
+
+  return <>
+    <section className="support-hero wrap">
+      <div>
+        <span className="eyebrow">🌱 Espaço de Autonomia & Dignidade • 14 a 21 Anos</span>
+        <h1>Apoio aos Jovens: <span>Seu futuro começa com acolhimento e asas</span> 🕊️</h1>
+        <p>
+          Apoiamos jovens que estão construindo sua independência.
+          Oferecemos mentoria, capacitação profissional, acolhimento
+          e oportunidades para o primeiro emprego.
+        </p>
+
+        <div className="actions">
+          <a className="btn btn-primary" href="#inscricao">Dar o Primeiro Passo</a>
+          <a className="btn btn-light" href="#oportunidades">Ver Oportunidades</a>
+        </div>
+
+        <div className="trust-points">
+          <span>💚 100% Gratuito</span>
+          <span>🤝 Acolhimento Afetuoso</span>
+          <span>🎓 Certificados & Bolsa</span>
+        </div>
+      </div>
+
+      <img src={photos.group} alt="Jovens participando de atividade" />
+    </section>
+
+    <section className="impact-banner wrap">
+      <h2>Mais de 420 jovens já conquistaram novas oportunidades!</h2>
+      <p>Nosso compromisso é acompanhar cada trajetória rumo à autonomia.</p>
+    </section>
+
+    <section className="section wrap" id="oportunidades">
+      <SectionTitle
+        eyebrow="🚀 SEU PRÓXIMO PASSO"
+        title="Mural de Oportunidades: Vagas, Cursos & Caminhos"
+        sub="Encontre caminhos para aprender, trabalhar e desenvolver suas habilidades."
+      />
+
+      <div className="filters opportunity-filters">
+        {['Todos', 'Cursos Gratuitos', 'Primeiro Emprego', 'Jovem Aprendiz', 'Mentorias'].map(opcao =>
+          <button
+            key={opcao}
+            className={filtro === opcao ? 'selected' : ''}
+            onClick={() => setFiltro(opcao)}
+          >
+            {opcao}
+          </button>
+        )}
+      </div>
+
+      <div className="cards two">
+        {oportunidadesFiltradas.map(item =>
+          <article className="pillar opportunity-card" key={item.titulo}>
+            <span className="eyebrow">{item.tipo}</span>
+            <h3>{item.titulo}</h3>
+            <p>{item.descricao}</p>
+            <a href="#inscricao">Tenho interesse →</a>
+          </article>
+        )}
+      </div>
+    </section>
+
+    <section className="section wrap">
+      <SectionTitle
+        eyebrow="💗 GUIA DA ALMA"
+        title="Programa de Mentoria Individual"
+        sub="Acompanhamento para que cada jovem possa construir seu próprio caminho."
+      />
+
+      <div className="cards three">
+        <article className="pillar">
+          <span className="big-emoji">📄</span>
+          <h3>Currículo Campeão</h3>
+          <p>Orientação para elaborar um currículo claro e apresentar suas habilidades.</p>
+        </article>
+        <article className="pillar">
+          <span className="big-emoji">💬</span>
+          <h3>Entrevistas Gentis</h3>
+          <p>Preparação para entrevistas com acolhimento e confiança.</p>
+        </article>
+        <article className="pillar">
+          <span className="big-emoji">🎯</span>
+          <h3>Plano de Carreira</h3>
+          <p>Planejamento de metas de estudo, trabalho e desenvolvimento.</p>
+        </article>
+      </div>
+    </section>
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="🌱 CUIDADO INTEGRAL" title="Além do Crachá" />
+      <div className="cards two">
+        <article className="pillar">
+          <span className="big-emoji">🧠</span>
+          <h3>Acolhimento emocional</h3>
+          <p>Escuta, orientação e encaminhamento para apoio especializado.</p>
+        </article>
+        <article className="pillar">
+          <span className="big-emoji">🏡</span>
+          <h3>Moradia e cidadania</h3>
+          <p>Orientações sobre autonomia, direitos e organização da vida independente.</p>
+        </article>
+      </div>
+    </section>
+
+    <section className="support-form wrap" id="inscricao">
+      <div>
+        <span className="eyebrow">💌 DÊ O PRIMEIRO PASSO</span>
+        <h2>Inscreva-se no Espaço Acolhedor ✨</h2>
+        <p>Conte um pouquinho sobre você e sobre o apoio que procura.</p>
+        <img src={photos.group} alt="Jovens reunidos" />
+      </div>
+
+      <form onSubmit={enviarInscricao}>
+        <label>Seu nome
+          <input required name="nome" placeholder="Digite seu nome" />
+        </label>
+
+        <label>Sua idade
+          <input required name="idade" type="number" min="14" max="21" placeholder="Sua idade" />
+        </label>
+
+        <label>WhatsApp
+          <input required name="whatsapp" type="tel" placeholder="(11) 99999-9999" />
+        </label>
+
+        <label>Sua cidade
+          <input required name="cidade" placeholder="Digite sua cidade" />
+        </label>
+
+        <label className="full">Como podemos ajudar?
+          <select required name="necessidade">
+            <option value="">Selecione uma opção</option>
+            <option>Curso gratuito</option>
+            <option>Primeiro emprego</option>
+            <option>Jovem aprendiz</option>
+            <option>Mentoria</option>
+            <option>Acolhimento e orientação</option>
+          </select>
+        </label>
+
+        <label className="check full">
+          <input required type="checkbox" />
+          Autorizo o contato da equipe sobre minha inscrição.
+        </label>
+
+        <button className="btn btn-primary full" type="submit">
+          Enviar inscrição <Send size={15} />
+        </button>
+
+        {enviado && <p className="success-message">Inscrição demonstrativa recebida! Para salvar os dados de verdade, será necessário conectar o formulário ao Supabase.</p>}
+      </form>
+    </section>
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="🕊️ HISTÓRIAS DE TRANSFORMAÇÃO" title="Histórias de quem já abriu as asas" />
+
+      <div className="cards three">
+        <article className="story-card">
+          <h3>Amanda S., 19 anos</h3>
+          <b>Assistente de Sucesso do Cliente</b>
+          <p>“Com orientação e apoio, consegui me preparar para minha primeira oportunidade profissional.”</p>
+        </article>
+        <article className="story-card">
+          <h3>Kauan M., 17 anos</h3>
+          <b>Jovem Aprendiz Administrativo</b>
+          <p>“Aprendi a organizar meus objetivos e a acreditar nas minhas capacidades.”</p>
+        </article>
+        <article className="story-card">
+          <h3>Larissa B., 20 anos</h3>
+          <b>Desenvolvedora Web Júnior</b>
+          <p>“A capacitação abriu caminhos para que eu pudesse iniciar minha carreira.”</p>
+        </article>
+      </div>
+    </section>
+
+    <CTA title="Seu futuro tem espaço para florescer. Conte com a Youth Soul!" />
+  </>;
+}
+
+
+function Partners() {
+  const marcas = [
+    ['🍼', 'Pampers', 'Apoio à primeira infância e doação de itens essenciais.'],
+    ['👟', 'Bibi Calçados', 'Doação de calçados e apoio ao desenvolvimento juvenil.'],
+    ['🌱', 'Itaú Social', 'Educação financeira e formação profissional.'],
+    ['⭐', 'Estrela', 'Brinquedos, jogos e atividades inclusivas.'],
+    ['🧱', 'LEGO Foundation', 'Criatividade, raciocínio lógico e tecnologia.'],
+    ['🌿', 'Natura', 'Autocuidado, autoestima e valorização pessoal.']
+  ];
+
+  const participacoes = [
+    ['💼', 'Vagas Afirmativas', 'Ofereça oportunidades de primeiro emprego e jovem aprendiz.'],
+    ['🎁', 'Doação de Produtos', 'Contribua com materiais escolares, roupas, calçados e itens essenciais.'],
+    ['🤝', 'Mentoria Voluntária', 'Compartilhe conhecimentos e experiências com os jovens.']
+  ];
+
+  return <>
+    <PageHero
+      eyebrow="🌸 Rede de Transformação & Amor"
+      title={<>Nossos <span>Parceiros & Apoiadores</span> 🤝</>}
+      sub="Conectamos empresas, instituições e pessoas que acreditam em um futuro com mais dignidade e oportunidades."
+    />
+
+    <div className="wrap stats">
+      {[['120+', 'Empresas Aliadas'], ['2.4k', 'Jovens Formados'], ['15k+', 'Kits e Doações'], ['450+', 'Horas de Mentoria']].map(item =>
+        <div className="stat" key={item[1]}>
+          <b>{item[0]}</b>
+          <small>{item[1]}</small>
+        </div>
+      )}
+    </div>
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="✨ MARCAS QUE INSPIRAM" title="Marcas que Compartilham Nossos Sonhos 🧸🎨" />
+
+      <div className="cards three">
+        {marcas.map(marca =>
+          <article className="pillar brand-card" key={marca[1]}>
+            <span className="big-emoji">{marca[0]}</span>
+            <h3>{marca[1]}</h3>
+            <p>{marca[2]}</p>
+          </article>
+        )}
+      </div>
+    </section>
+
+    <section className="partner-testimonial wrap">
+      <img src={photos.team} alt="Equipe reunida" />
+      <div>
+        <span className="eyebrow">💬 HISTÓRIA DE PARCERIA</span>
+        <h2>Parcerias que transformam realidades</h2>
+        <p>
+          “Receber jovens e apoiar suas trajetórias é uma oportunidade
+          de construir uma cultura de empatia, desenvolvimento e inovação.”
+        </p>
+        <b>Equipe parceira Youth Soul</b>
+      </div>
+    </section>
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="🌈 CONEXÃO MULTIDISCIPLINAR" title="Nossa Rede Comunitária" />
+
+      <div className="cards three">
+        <article className="pillar">
+          <h3>🧠 Cuidado Técnico</h3>
+          <p>Assistentes sociais e psicólogos oferecendo acolhimento e orientação.</p>
+        </article>
+        <article className="pillar">
+          <h3>🏡 Famílias & Lares</h3>
+          <p>Cooperação com organizações e redes de apoio.</p>
+        </article>
+        <article className="pillar">
+          <h3>📢 Vozes Solidárias</h3>
+          <p>Criadores de conteúdo que divulgam campanhas e iniciativas.</p>
+        </article>
+      </div>
+    </section>
+
+    <section className="section wrap">
+      <SectionTitle eyebrow="🌱 FORMAS DE COLABORAR" title="Como Sua Empresa Pode Participar" />
+
+      <div className="cards three">
+        {participacoes.map(item =>
+          <article className="pillar" key={item[1]}>
+            <span className="big-emoji">{item[0]}</span>
+            <h3>{item[1]}</h3>
+            <p>{item[2]}</p>
+            <a href="/contato">Quero participar →</a>
+          </article>
+        )}
+      </div>
+    </section>
+
+    <CTA title="Sua marca quer mudar vidas conosco? 💗" />
+  </>;
+}
+
 
 function Shop() {
     const [cart, setCart] = useState([]);

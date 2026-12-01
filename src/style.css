@@ -431,3 +431,221 @@ p{font-size:15px}
         margin-left: auto;
     }
 }
+
+/* ===== NOVAS SEÇÕES YOUTH SOUL ===== */
+
+.support-hero {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 35px;
+  align-items: center;
+  padding: 45px 0;
+}
+
+.support-hero h1 {
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.15;
+  margin: 18px 0;
+}
+
+.support-hero h1 span {
+  color: #b52f70;
+}
+
+.support-hero p {
+  line-height: 1.8;
+  color: #56656a;
+}
+
+.support-hero > img {
+  width: 100%;
+  height: 390px;
+  object-fit: cover;
+  border-radius: 28px;
+}
+
+.trust-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.trust-points span {
+  background: #e7f7ef;
+  color: #28765d;
+  padding: 9px 13px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.impact-banner {
+  text-align: center;
+  padding: 30px;
+  border-radius: 25px;
+  background: linear-gradient(110deg, #fff0c8, #e3f5ff, #ffe3ed);
+  margin-top: 20px;
+}
+
+.impact-banner h2 {
+  color: #b52f70;
+}
+
+.opportunity-card {
+  min-height: 210px;
+}
+
+.opportunity-card a,
+.pillar a {
+  display: inline-block;
+  margin-top: 12px;
+  color: #b52f70;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.myths-section {
+  display: grid;
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.myths-section article {
+  padding: 18px;
+  background: #ffffffb8;
+  border-radius: 18px;
+}
+
+.myths-section h3 {
+  font-size: 16px;
+}
+
+.legal-note {
+  padding: 18px;
+  margin-top: 25px;
+  margin-bottom: 25px;
+  background: #f1f7f4;
+  border-radius: 15px;
+  color: #52645b;
+  line-height: 1.7;
+}
+
+.support-form form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.support-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-weight: 700;
+}
+
+.support-form input,
+.support-form select,
+.support-form textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #e4dce0;
+  border-radius: 12px;
+  font: inherit;
+  background: white;
+}
+
+.support-form .full {
+  grid-column: 1 / -1;
+}
+
+.support-form .check {
+  flex-direction: row;
+  align-items: center;
+  font-size: 13px;
+}
+
+.support-form .check input {
+  width: auto;
+}
+
+.success-message {
+  color: #28765d;
+  font-weight: 700;
+  grid-column: 1 / -1;
+}
+
+.story-card {
+  padding: 25px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fff, #ffeaf2);
+  box-shadow: 0 8px 25px #26343a10;
+}
+
+.story-card h3 {
+  color: #b52f70;
+}
+
+.story-card p {
+  line-height: 1.7;
+}
+
+.partner-testimonial {
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  gap: 30px;
+  align-items: center;
+  padding: 28px;
+  border-radius: 28px;
+  background: linear-gradient(120deg, #fff0c8, #e4f6ff 48%, #ffe3ed);
+}
+
+.partner-testimonial img {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+.partner-testimonial p {
+  line-height: 1.8;
+  font-style: italic;
+}
+
+.brand-card {
+  min-height: 220px;
+}
+
+/* ===== RESPONSIVIDADE ===== */
+
+@media (max-width: 760px) {
+  .support-hero,
+  .partner-testimonial {
+    grid-template-columns: 1fr;
+  }
+
+  .support-hero > img {
+    height: 250px;
+  }
+
+  .partner-testimonial img {
+    height: 220px;
+  }
+
+  .support-form form {
+    grid-template-columns: 1fr;
+  }
+
+  .support-form .full {
+    grid-column: auto;
+  }
+
+  .trust-points {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .impact-banner {
+    padding: 22px;
+  }
+}
