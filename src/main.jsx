@@ -27,11 +27,54 @@ function SectionTitle({ eyebrow, title, sub }) { return <div className="section-
 function Pillars() { let data = [['🧸', 'PILAR 01', 'Acolhimento & Afeto Emocional', 'Encontros calorosos, terapia humanizada, rodas de escuta sem julgamentos e fortalecimento da autoestima.', ['Apoio psicológico semanal', 'Círculos de diálogo e arte', 'Mentoria de vida individual'], 'Conhecer o programa ❤️', 'pink'], ['🚀', 'PILAR 02', 'Futuro, Carreira & Emprego', 'Capacitação prática em tecnologia, postura profissional no mercado de trabalho e pontes com empresas parceiras.', ['Bootcamps práticos de TI', 'Simulação de entrevistas', 'Vagas de primeiro emprego'], 'Ver trilhas de formação 💼', 'blue'], ['🏡', 'PILAR 03', 'Comunidade, Moradia & Rede', 'Auxílio na transição da casa de acolhimento para o primeiro lar e criação de rede de suporte voluntário.', ['Kit básico de moradia independente', 'Educação financeira prática', 'Rede de vizinhança solidária'], 'Apoiar moradia segura 🔑', 'yellow']]; return <div className="cards three">{data.map(d => <article className={`pillar ${d[7]}`} key={d[2]}><div className="pillar-top"><span>{d[0]}</span><small>{d[1]}</small></div><h3>{d[2]}</h3><p>{d[3]}</p><ul>{d[4].map(x => <li key={x}>{x}</li>)}</ul><a href="/apoio-aos-jovens">{d[5]} <ArrowRight size={13} /></a></article>)}</div> }
 function Home() {
     return <>
-        <PageHero
-            eyebrow="✨ BEM-VINDO À YOUTH SOUL"
-            title={<>A empresa que <span>muda vidas!</span> 💗</>}
-            sub="Acolhemos histórias, criamos oportunidades e ajudamos jovens a construir um futuro com autonomia, carinho e esperança."
-        />
+        <section className="hero wrap">
+            <div className="hero-copy">
+                <span className="eyebrow">
+                    ✨ A EMPRESA QUE MUDA VIDAS! 🎈
+                </span>
+
+                <h1>
+                    Vamos realizar <span>sonhos juntos!</span>
+                </h1>
+
+                <h3>Conectando afeto, infância e futuro 🌟</h3>
+
+                <p>
+                    Acolhemos histórias, preparamos jovens para a autonomia adulta
+                    e unimos corações. Em cada gesto lúdico e cuidadoso, construímos
+                    um horizonte repleto de dignidade e afeto genuíno.
+                </p>
+
+                <div className="actions">
+                    <Button href="/iniciativas">
+                        Conheça Nossas Iniciativas
+                    </Button>
+
+                    <Button href="/loja" light>
+                        Visitar Loja Alma Livre 🛍️
+                    </Button>
+                </div>
+
+                <small className="micro">
+                    💚 100% de dedicação ao desenvolvimento, transição e acolhimento juvenil
+                </small>
+            </div>
+
+            <div className="hero-photo">
+                <img
+                    src={photos.hero}
+                    alt="Jovens participando de uma atividade da Youth Soul"
+                />
+
+                <span className="float float-top">
+                    🎓 +500 Jovens Apoiados
+                </span>
+
+                <span className="float float-bottom">
+                    💗 Amor que acolhe
+                </span>
+            </div>
+        </section>
 
         <section className="section wrap">
             <SectionTitle
@@ -54,7 +97,8 @@ function Home() {
                     <span className="eyebrow">✨ 100% DA RENDA REVERTIDA</span>
                     <h2>Loja Alma Livre</h2>
                     <p>
-                        Moda com Propósito & Asas Abertas. Cada compra veste um jovem com novos horizontes!
+                        Moda com Propósito & Asas Abertas. Cada compra
+                        veste um jovem com novos horizontes!
                     </p>
                 </div>
 
@@ -123,41 +167,83 @@ function Initiatives() {
       </div>
     </section>
 
-    <section className="love-age wrap">
-      <div className="love-age-copy">
-        <span className="eyebrow">🌈 AFETO, CUIDADO E RESPEITO</span>
-        <h2>O Amor Não Tem Idade 💛</h2>
-        <p>
-          Crianças maiores e adolescentes também precisam de oportunidades,
-          vínculos afetivos e acolhimento. A idade não diminui o direito de
-          receber carinho e construir uma família.
-        </p>
+    
+    <section className="adoption-portrait wrap">
+      <div className="portrait-data">
+        <span className="eyebrow">📊 DADOS SOBRE A ADOÇÃO</span>
+        <h2>O Retrato no Brasil</h2>
+        <div className="portrait-highlight">
+          <span>📊</span>
+          <strong>68%</strong>
+          <p>
+            Das crianças e adolescentes acolhidos no Sistema Nacional
+            têm mais de 8 anos ou fazem parte de grupos inseparáveis
+            de irmãos.
+          </p>
+        </div>
 
-        <div className="myths-section">
-          <article>
-            <h3>❌ Mito: adolescentes não criam vínculos profundos.</h3>
-            <p>
-              <b>Realidade:</b> adolescentes podem construir relações
-              profundas, conscientes e duradouras quando recebem respeito,
-              estabilidade e escuta.
-            </p>
-          </article>
+        <div className="portrait-stat">
+          <div>
+            <strong>Adolescentes &amp; Grupos de Irmãos</strong>
+            <b>68,4%</b>
+          </div>
+          <div className="portrait-bar">
+            <span style={{ width: '68.4%' }} />
+          </div>
+        </div>
 
-          <article>
-            <h3>❌ Mito: separar irmãos facilita a integração.</h3>
-            <p>
-              <b>Realidade:</b> o vínculo entre irmãos pode representar
-              segurança emocional e continuidade da própria história.
-            </p>
-          </article>
+        <div className="portrait-stat">
+          <div>
+            <strong>Crianças abaixo de 3 anos</strong>
+            <b>12,1%</b>
+          </div>
+          <div className="portrait-bar pink">
+            <span style={{ width: '12.1%' }} />
+          </div>
+        </div>
+
+        <small className="portrait-source">
+          *Fonte de referência: Dados gerais dos Serviços de Convivência e SNA.
+        </small>
+      </div>
+
+      <div className="portrait-myths">
+        <span className="eyebrow">💛 DESMISTIFICANDO A ADOÇÃO TARDIA</span>
+        <h2>Afeto não tem idade</h2>
+
+        <article className="myth-card">
+          <h3>❌ Mito: “Adolescentes não criam laços de afeto profundos com bebês.”</h3>
+          <h4>✨ A realidade do afeto:</h4>
+          <p>
+            O vínculo na adolescência é consciente, dialógico e profundamente
+            gratificante. Jovens escolhem amar com inteireza quando recebem
+            escuta ativa, estabilidade e respeito à sua história prévia.
+          </p>
+        </article>
+
+        <article className="myth-card">
+          <h3>❌ Mito: “Separar grupos de irmãos facilita a integração.”</h3>
+          <h4>✨ A realidade do afeto:</h4>
+          <p>
+            O vínculo fraterno é uma âncora de segurança emocional mais
+            duradoura desses jovens. Manter irmãos unidos preserva memórias
+            afetivas vitais e fortalece a sensação mútua de pertencimento e paz.
+          </p>
+        </article>
+
+        <div className="portrait-action">
+          <h3>💛 Como a Youth Soul atua nessa jornada?</h3>
+          <p>
+            Promovemos oficinas de autonomia, cursos de capacitação profissional
+            e eventos socioemocionais para que esses jovens cheguem à maioridade
+            seguros, amados e sonhadores.
+          </p>
         </div>
       </div>
-
-      <div className="love-age-art">
-        <img src={photos.kids} alt="Crianças em atividade" />
-        <span>✨ Todo mundo merece amor!</span>
-      </div>
     </section>
+
+
+
 
     <section className="section wrap">
       <SectionTitle
@@ -182,9 +268,10 @@ function Initiatives() {
     </section>
 
     <p className="legal-note wrap">
-      A Youth Soul não realiza nem intermedeia adoções. Os processos
-      de adoção são conduzidos pelas autoridades competentes, conforme
-      as regras legais e o Sistema Nacional de Adoção e Acolhimento.
+      A Youth Soul promove a conscientização sobre a adoção, incentiva o acolhimento
+  de crianças e adolescentes e apoia a construção de uma sociedade sem
+  preconceitos. Os processos legais de adoção seguem as orientações e os
+  procedimentos das autoridades competentes.
     </p>
 
     <CTA title="Quer ser um voluntário em nossas iniciativas?" />

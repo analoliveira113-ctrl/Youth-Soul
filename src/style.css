@@ -649,3 +649,165 @@ p{font-size:15px}
     padding: 22px;
   }
 }
+
+/* RETRATO NO BRASIL — INICIATIVAS */
+.adoption-portrait {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 30px;
+  align-items: stretch;
+  margin: 35px auto;
+  padding: 30px;
+  background: linear-gradient(135deg, #fff8e9, #edf8f7 55%, #fff0f5);
+  border: 2px solid white;
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+}
+
+.portrait-data,
+.portrait-myths {
+  min-width: 0;
+}
+
+.adoption-portrait h2 {
+  margin: 12px 0 20px;
+  color: #26343a;
+  font-size: clamp(25px, 3vw, 34px);
+  line-height: 1.15;
+}
+
+.portrait-highlight {
+  padding: 22px;
+  margin-bottom: 22px;
+  background: white;
+  border-radius: 22px;
+  box-shadow: 0 8px 22px #26343a12;
+}
+
+.portrait-highlight > span {
+  display: block;
+  font-size: 25px;
+}
+
+.portrait-highlight strong {
+  display: block;
+  margin: 5px 0;
+  color: #008373;
+  font-size: clamp(48px, 6vw, 66px);
+  font-weight: 1000;
+  line-height: 1;
+}
+
+.portrait-highlight p,
+.portrait-stat strong,
+.portrait-action p,
+.myth-card p {
+  font: 14px/1.7 'Quicksand', sans-serif;
+  color: #526166;
+}
+
+.portrait-stat {
+  margin: 18px 0;
+}
+
+.portrait-stat > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.portrait-stat strong {
+  font-weight: 800;
+}
+
+.portrait-stat b {
+  color: #008373;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.portrait-bar {
+  height: 11px;
+  overflow: hidden;
+  background: #dcece8;
+  border-radius: 20px;
+}
+
+.portrait-bar span {
+  display: block;
+  height: 100%;
+  background: #008373;
+  border-radius: inherit;
+}
+
+.portrait-bar.pink {
+  background: #f8dce8;
+}
+
+.portrait-bar.pink span {
+  background: #e879a5;
+}
+
+.portrait-source {
+  display: block;
+  margin-top: 22px;
+  color: #718087;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.myth-card {
+  padding: 18px;
+  margin-bottom: 14px;
+  background: #ffffffd9;
+  border: 1px solid #ffffff;
+  border-radius: 18px;
+}
+
+.myth-card h3 {
+  margin: 0 0 12px;
+  color: #34434a;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.myth-card h4 {
+  margin: 0 0 7px;
+  color: #b52f70;
+  font-size: 14px;
+}
+
+.myth-card p {
+  margin: 0;
+}
+
+.portrait-action {
+  padding: 18px;
+  margin-top: 17px;
+  background: #fff0c8;
+  border-radius: 18px;
+}
+
+.portrait-action h3 {
+  margin: 0 0 8px;
+  color: #72540b;
+  font-size: 16px;
+}
+
+.portrait-action p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .adoption-portrait {
+    grid-template-columns: 1fr;
+    padding: 19px;
+    gap: 25px;
+  }
+
+  .portrait-stat > div:first-child {
+    align-items: flex-start;
+  }
+}
