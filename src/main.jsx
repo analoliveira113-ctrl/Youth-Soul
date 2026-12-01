@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Heart, Menu, X, ShoppingBag, ArrowRight, Sparkles, AtSign, Mail, MapPin, ChevronDown, Send, Star, Leaf, Users, GraduationCap, HandHeart, BriefcaseBusiness, House, CheckCircle2 } from 'lucide-react';
 import './style.css';
+import { supabase } from './services/supabase';
 
 const nav = [['Início', '/'], ['Quem somos', '/quem-somos'], ['Nossas iniciativas', '/iniciativas'], ['Apoio aos jovens', '/apoio-aos-jovens'], ['Parceiros', '/parceiros'], ['Loja Alma Livre', '/loja'], ['Contato', '/contato']];
 const img = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -803,53 +804,289 @@ function Shop() {
     const [checkout, setCheckout] = useState(false);
     const [orderSent, setOrderSent] = useState(false);
 
-    const add = (product) => {
-        setCart(current => {
-            const existing = current.find(item => item.name === product.name);
+        const [user, setUser] = useState(null);
+    const [authOpen, setAuthOpen] = useState(false);
+    const [authMode, setAuthMode] = useState('login');
+    const [authEmail, setAuthEmail] = useState('');
+    const [authPassword, setAuthPassword] = useState('');
+    const [authMessage, setAuthMessage] = useState('');
+    const [authLoading, setAuthLoading] = useState(false);
+    const [pendingProduct, setPendingProduct] = useState(null);
+    const [cartLoading, setCartLoading] = useState(false);
 
-            if (existing) {
-                return current.map(item =>
-                    item.name === product.name
-                        ? { ...item, quantity: item.quantity + 1 }
-                        : item
-                );
+        const loadCart = async (currentUser) => {
+        if (!currentUser) {
+            setCart([]);
+            return;
+        }
+
+        setCartLoading(true);
+
+        const { data, error } = await supabase
+            .from('cart_items')
+            .select('*')
+            .eq('user_id', currentUser.id);
+
+        if (error) {
+            console.error('Erro ao carregar sacola:', error.message);
+            setCartLoading(false);
+            return;
+        }
+
+        setCart(data.map(item => ({
+            name: item.product_name,
+            price: item.price,
+            photo: item.photo,
+            category: item.category,
+            quantity: item.quantity
+        })));
+
+        setCartLoading(false);
+    };
+
+    useEffect(() => {
+        let active = true;
+
+        const initializeAuth = async () => {
+            const { data, error } = await supabase.auth.getSession();
+
+            if (error) {
+                console.error('Erro ao recuperar sessão:', error.message);
+                return;
             }
 
-            return [...current, { ...product, quantity: 1 }];
-        });
+            if (active && data.session?.user) {
+                setUser(data.session.user);
+                await loadCart(data.session.user);
+            }
+        };
 
+        initializeAuth();
+
+        const { data: authListener } = supabase.auth.onAuthStateChange(
+            (event, session) => {
+                if (!active) return;
+
+                const currentUser = session?.user ?? null;
+                setUser(currentUser);
+
+                if (currentUser) {
+                    loadCart(currentUser);
+                } else {
+                    setCart([]);
+                }
+            }
+        );
+
+        return () => {
+            active = false;
+            authListener.subscription.unsubscribe();
+        };
+    }, []);
+        const add = async (product, currentUser = user) => {
+        if (!currentUser) {
+            setPendingProduct(product);
+            setAuthMode('login');
+            setAuthMessage('Entre na sua conta para adicionar produtos à sacola.');
+            setAuthOpen(true);
+            return;
+        }
+
+        setCartLoading(true);
+
+        const { data: existing, error: searchError } = await supabase
+            .from('cart_items')
+            .select('id, quantity')
+            .eq('user_id', currentUser.id)
+            .eq('product_name', product.name)
+            .maybeSingle();
+
+        if (searchError) {
+            console.error('Erro ao consultar produto:', searchError.message);
+            alert('Não foi possível adicionar o produto. Tente novamente.');
+            setCartLoading(false);
+            return;
+        }
+
+        let result;
+
+        if (existing) {
+            result = await supabase
+                .from('cart_items')
+                .update({ quantity: existing.quantity + 1 })
+                .eq('id', existing.id)
+                .eq('user_id', currentUser.id);
+        } else {
+            result = await supabase
+                .from('cart_items')
+                .insert({
+                    user_id: currentUser.id,
+                    product_name: product.name,
+                    price: product.price,
+                    photo: product.photo,
+                    category: product.category || product.tag || null,
+                    quantity: 1
+                });
+        }
+
+        if (result.error) {
+            console.error('Erro ao salvar produto:', result.error.message);
+            alert('Não foi possível salvar o produto na sacola.');
+            setCartLoading(false);
+            return;
+        }
+
+        await loadCart(currentUser);
         setCheckout(false);
         setOrderSent(false);
     };
 
-    const changeQuantity = (name, amount) => {
-        setCart(current =>
-            current
-                .map(item =>
-                    item.name === name
-                        ? { ...item, quantity: item.quantity + amount }
-                        : item
-                )
-                .filter(item => item.quantity > 0)
-        );
+        const changeQuantity = async (name, amount) => {
+        if (!user) return;
+
+        const item = cart.find(product => product.name === name);
+        if (!item) return;
+
+        const newQuantity = item.quantity + amount;
+
+        setCartLoading(true);
+
+        let result;
+
+        if (newQuantity <= 0) {
+            result = await supabase
+                .from('cart_items')
+                .delete()
+                .eq('user_id', user.id)
+                .eq('product_name', name);
+        } else {
+            result = await supabase
+                .from('cart_items')
+                .update({ quantity: newQuantity })
+                .eq('user_id', user.id)
+                .eq('product_name', name);
+        }
+
+        if (result.error) {
+            console.error('Erro ao atualizar quantidade:', result.error.message);
+            alert('Não foi possível atualizar a quantidade.');
+        } else {
+            await loadCart(user);
+        }
+
+        setCartLoading(false);
     };
 
-    const remove = (name) => {
-        setCart(current => current.filter(item => item.name !== name));
+    const remove = async (name) => {
+        if (!user) return;
+
+        setCartLoading(true);
+
+        const { error } = await supabase
+            .from('cart_items')
+            .delete()
+            .eq('user_id', user.id)
+            .eq('product_name', name);
+
+        if (error) {
+            console.error('Erro ao remover produto:', error.message);
+            alert('Não foi possível remover o produto.');
+        } else {
+            await loadCart(user);
+        }
+
+        setCartLoading(false);
     };
 
+        const handleAuth = async (e) => {
+        e.preventDefault();
+
+        setAuthLoading(true);
+        setAuthMessage('');
+
+        try {
+            if (authMode === 'login') {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: authEmail,
+                    password: authPassword
+                });
+
+                if (error) throw error;
+
+                setUser(data.user);
+                await loadCart(data.user);
+
+                const productToAdd = pendingProduct;
+
+                setPendingProduct(null);
+                setAuthOpen(false);
+                setAuthPassword('');
+
+                if (productToAdd) {
+                    await add(productToAdd, data.user);
+                }
+            } else {
+                const { data, error } = await supabase.auth.signUp({
+                    email: authEmail,
+                    password: authPassword
+                });
+
+                if (error) throw error;
+
+                if (data.session && data.user) {
+                    setUser(data.user);
+                    await loadCart(data.user);
+
+                    const productToAdd = pendingProduct;
+
+                    setPendingProduct(null);
+                    setAuthOpen(false);
+                    setAuthPassword('');
+
+                    if (productToAdd) {
+                        await add(productToAdd, data.user);
+                    }
+                } else {
+                    setAuthMessage(
+                        'Cadastro realizado! Confira seu e-mail para confirmar a conta. Depois, entre para adicionar o produto.'
+                    );
+                    setAuthMode('login');
+                    setAuthPassword('');
+                }
+            }
+        } catch (error) {
+            setAuthMessage(error.message);
+        } finally {
+            setAuthLoading(false);
+        }
+    };
     const totalItems = cart.reduce(
         (total, item) => total + item.quantity, 0
     );
 
-    const confirmOrder = (e) => {
+        const confirmOrder = async (e) => {
         e.preventDefault();
 
-        if (cart.length === 0) return;
+        if (cart.length === 0 || !user) return;
+
+        setCartLoading(true);
+
+        const { error } = await supabase
+            .from('cart_items')
+            .delete()
+            .eq('user_id', user.id);
+
+        if (error) {
+            console.error('Erro ao finalizar pedido:', error.message);
+            alert('Não foi possível finalizar o pedido. Tente novamente.');
+            setCartLoading(false);
+            return;
+        }
 
         setOrderSent(true);
         setCheckout(false);
         setCart([]);
+        setCartLoading(false);
     };
 
     return <>
@@ -1135,6 +1372,100 @@ function Shop() {
                 </p>
             </div>
         </div>
+              {authOpen && (
+            <div className="auth-overlay">
+                <section className="auth-modal">
+                    <button
+                        type="button"
+                        className="auth-close"
+                        onClick={() => {
+                            setAuthOpen(false);
+                            setAuthMessage('');
+                        }}
+                        aria-label="Fechar"
+                    >
+                        <X size={22} />
+                    </button>
+
+                    <span className="eyebrow">💗 LOJA ALMA LIVRE</span>
+
+                    <h2>
+                        {authMode === 'login'
+                            ? 'Entre na sua conta'
+                            : 'Crie sua conta'}
+                    </h2>
+
+                    <p>
+                        Entre ou cadastre-se para salvar sua sacola e continuar
+                        apoiando a Youth Soul.
+                    </p>
+
+                    <form onSubmit={handleAuth}>
+                        <label>
+                            E-mail
+                            <input
+                                type="email"
+                                value={authEmail}
+                                onChange={e => setAuthEmail(e.target.value)}
+                                placeholder="seuemail@exemplo.com"
+                                required
+                            />
+                        </label>
+
+                        <label>
+                            Senha
+                            <input
+                                type="password"
+                                value={authPassword}
+                                onChange={e => setAuthPassword(e.target.value)}
+                                placeholder="Digite sua senha"
+                                minLength={6}
+                                required
+                            />
+                        </label>
+
+                        {authMessage && (
+                            <p className="auth-message">
+                                {authMessage}
+                            </p>
+                        )}
+
+                        <button
+                            type="submit"
+                            className="btn btn-primary full"
+                            disabled={authLoading}
+                        >
+                            {authLoading
+                                ? 'Aguarde...'
+                                : authMode === 'login'
+                                    ? 'Entrar na minha conta'
+                                    : 'Criar minha conta'}
+                        </button>
+                    </form>
+
+                    <div className="auth-switch">
+                        {authMode === 'login'
+                            ? 'Ainda não tem uma conta?'
+                            : 'Já possui uma conta?'}
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setAuthMode(
+                                    authMode === 'login' ? 'signup' : 'login'
+                                );
+                                setAuthMessage('');
+                            }}
+                        >
+                            {authMode === 'login'
+                                ? 'Cadastre-se'
+                                : 'Fazer login'}
+                        </button>
+                    </div>
+                </section>
+            </div>
+        )}
+        
     </>;
 }
 
