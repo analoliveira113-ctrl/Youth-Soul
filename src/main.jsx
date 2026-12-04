@@ -165,9 +165,7 @@ function Home() {
                 <Button href="/loja">Explorar Catálogo Completo</Button>
             </div>
 
-            {products.slice(0, 2).map(p => (
-                <ProductMini key={p.name} p={p} />
-            ))}
+           <FeaturedHomeProducts />
         </section>
 
         <CTA title="Venha fazer parte dessa transformação! 🌈" />
@@ -178,13 +176,42 @@ function About() { return <><PageHero eyebrow="✨ NOSSA ORIGEM & ESSÊNCIA ✨"
 function Initiatives() {
   const [filtro, setFiltro] = useState('Todos os Eventos');
 
-  const eventos = [
-    { nome: 'Páscoa Encantada 🐰', categoria: 'Datas Especiais', descricao: 'Uma oficina cheia de cooperação, brincadeiras e carinho.', imagem: photos.art, data: 'Abril Solidário' },
-    { nome: 'Arraiá da Esperança 🌽', categoria: 'Datas Especiais', descricao: 'Uma celebração de acolhimento, cultura e alegria.', imagem: photos.event, data: 'Junho Junino' },
-    { nome: 'Dia das Crianças com Arte', categoria: 'Datas Especiais', descricao: 'Um festival de criatividade, brinquedos e liberdade.', imagem: photos.kids, data: 'Outubro Especial' },
-    { nome: 'Natal dos Sonhos 🎄', categoria: 'Datas Especiais', descricao: 'Um Natal cheio de afeto, presentes e esperança.', imagem: photos.group, data: 'Dezembro Solidário' },
-    { nome: 'Conscientização e Acolhimento', categoria: 'Conscientização', descricao: 'Campanhas de respeito, inclusão e valorização de histórias.', imagem: photos.team, data: 'Campanha permanente' }
-  ];
+  
+const [eventos, setEventos] = useState([]);
+const [carregandoEventos, setCarregandoEventos] = useState(true);
+
+useEffect(() => {
+  async function carregarEventos() {
+    const { data, error } = await supabase
+      .from('eventos')
+      .select('*')
+      .eq('ativo', true)
+      .order('data_evento', { ascending: true });
+
+    if (error) {
+      console.error('Erro ao carregar eventos:', error);
+    } else {
+      setEventos(
+        (data || []).map(evento => ({
+          id: evento.id,
+          nome: evento.titulo,
+          categoria: evento.categoria,
+          descricao: evento.descricao,
+          imagem: evento.imagem_url || photos.event,
+          data: evento.data_evento
+            ? new Date(evento.data_evento).toLocaleDateString('pt-BR')
+            : 'Campanha permanente',
+          link: evento.link_inscricao
+        }))
+      );
+    }
+
+    setCarregandoEventos(false);
+  }
+
+  carregarEventos();
+}, []);
+
 
   const eventosFiltrados = eventos.filter(evento =>
     filtro === 'Todos os Eventos' || evento.categoria === filtro
@@ -213,18 +240,24 @@ function Initiatives() {
       </div>
 
       <div className="cards two event-grid">
-        {eventosFiltrados.map(evento =>
-          <article className="event-card" key={evento.nome}>
-            <img src={evento.imagem} alt={evento.nome} />
-            <div className="event-content">
-              <span className="eyebrow">{evento.data}</span>
-              <h3>{evento.nome}</h3>
-              <p>{evento.descricao}</p>
-              <a href="/contato">Quero participar →</a>
-            </div>
-          </article>
-        )}
-      </div>
+  {carregandoEventos ? (
+    <p>Carregando eventos...</p>
+  ) : eventosFiltrados.length === 0 ? (
+    <p>Nenhum evento encontrado nesta categoria.</p>
+  ) : (
+    eventosFiltrados.map(evento => (
+      <article className="event-card" key={evento.id}>
+        <img src={evento.imagem} alt={evento.nome} />
+        <div className="event-content">
+          <span className="eyebrow">{evento.data}</span>
+          <h3>{evento.nome}</h3>
+          <p>{evento.descricao}</p>
+          <a href="/contato">Quero participar →</a>
+        </div>
+      </article>
+    ))
+  )}
+</div>
     </section>
 
     
@@ -339,47 +372,93 @@ function Initiatives() {
 }
 
 
+
 function Support() {
   const [filtro, setFiltro] = useState('Todos');
   const [enviado, setEnviado] = useState(false);
+  const [enviandoInscricao, setEnviandoInscricao] = useState(false);
+const [erroInscricao, setErroInscricao] = useState('');
+  const [oportunidades, setOportunidades] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [carregandoOportunidades, setCarregandoOportunidades] = useState(true);
 
-  const oportunidades = [
-  {
-    titulo: 'Comunicação e Postura Profissional',
-    tipo: 'Cursos Gratuitos',
-    descricao: 'Curso gratuito para desenvolver comunicação e postura no ambiente profissional.'
-  },
-  {
-    titulo: 'Jovem Aprendiz - Atendimento',
-    tipo: 'Jovem Aprendiz',
-    descricao: 'Exemplo de oportunidade para desenvolver experiência com atendimento ao público.'
-  },
-  {
-    titulo: 'Introdução à Tecnologia',
-    tipo: 'Cursos Gratuitos',
-    descricao: 'Aprenda conceitos básicos de programação e tecnologia.'
-  },
-  {
-    titulo: 'Preparação para o Primeiro Emprego',
-    tipo: 'Primeiro Emprego',
-    descricao: 'Orientação para elaborar currículo, preparar-se para entrevistas e buscar a primeira experiência profissional.'
-  },
-  {
-    titulo: 'Mentoria de Autonomia Financeira',
-    tipo: 'Mentorias',
-    descricao: 'Orientação sobre organização financeira e planejamento de vida.'
-  }
-];
+  useEffect(() => {
+    async function carregarOportunidades() {
+      const [oportunidadesResult, categoriasResult] = await Promise.all([
+        supabase
+          .from('oportunidades')
+          .select('*')
+          .eq('ativo', true)
+          .order('criado_em', { ascending: false }),
+
+        supabase
+          .from('categorias_oportunidades')
+          .select('*')
+          .order('nome')
+      ]);
+
+      if (oportunidadesResult.error) {
+        console.error('Erro ao carregar oportunidades:', oportunidadesResult.error);
+      } else {
+        setOportunidades(oportunidadesResult.data || []);
+      }
+
+      if (categoriasResult.error) {
+        console.error('Erro ao carregar categorias:', categoriasResult.error);
+      } else {
+        setCategorias(categoriasResult.data || []);
+      }
+
+      setCarregandoOportunidades(false);
+    }
+
+    carregarOportunidades();
+  }, []);
 
   const oportunidadesFiltradas = oportunidades.filter(item =>
-    filtro === 'Todos' || item.tipo === filtro
+    filtro === 'Todos' || item.categoria === filtro
   );
 
-  function enviarInscricao(event) {
-    event.preventDefault();
+  
+async function enviarInscricao(event) {
+  event.preventDefault();
+
+  const formulario = event.currentTarget;
+  const dados = new FormData(formulario);
+
+  setEnviandoInscricao(true);
+  setErroInscricao('');
+  setEnviado(false);
+
+  const inscricao = {
+    nome: dados.get('nome').trim(),
+    idade: Number(dados.get('idade')),
+    whatsapp: dados.get('whatsapp').trim(),
+    cidade: dados.get('cidade').trim(),
+    necessidade: dados.get('necessidade'),
+    autorizou_contato: true
+  };
+
+  try {
+    const { error } = await supabase
+      .from('inscricoes_acolhedor')
+      .insert([inscricao]);
+
+    if (error) {
+      throw error;
+    }
+
     setEnviado(true);
-    event.target.reset();
+    formulario.reset();
+  } catch (error) {
+    console.error('Erro ao enviar inscrição:', error);
+    setErroInscricao('Não foi possível enviar sua inscrição. Tente novamente.');
+  } finally {
+    setEnviandoInscricao(false);
   }
+}
+
+
 
   return <>
     <section className="support-hero wrap">
@@ -421,28 +500,49 @@ function Support() {
       <p className="opportunity-notice">
   ℹ️ As oportunidades apresentadas são exemplos ilustrativos. Consulte os canais oficiais das instituições para verificar vagas, inscrições e prazos disponíveis.
 </p>
-      <div className="filters opportunity-filters">
-        {['Todos', 'Cursos Gratuitos', 'Primeiro Emprego', 'Jovem Aprendiz', 'Mentorias'].map(opcao =>
-          <button
-            key={opcao}
-            className={filtro === opcao ? 'selected' : ''}
-            onClick={() => setFiltro(opcao)}
-          >
-            {opcao}
-          </button>
-        )}
-      </div>
+      
+<div className="filters opportunity-filters">
+  {['Todos', ...categorias.map(categoria => categoria.nome)].map(opcao => (
+    <button
+      key={opcao}
+      className={filtro === opcao ? 'selected' : ''}
+      onClick={() => setFiltro(opcao)}
+    >
+      {opcao}
+    </button>
+  ))}
+</div>
 
-      <div className="cards two">
-        {oportunidadesFiltradas.map(item =>
-          <article className="pillar opportunity-card" key={item.titulo}>
-            <span className="eyebrow">{item.tipo}</span>
-            <h3>{item.titulo}</h3>
-            <p>{item.descricao}</p>
-            <a href="#inscricao">Tenho interesse →</a>
-          </article>
+<div className="cards two">
+  {carregandoOportunidades ? (
+    <p>Carregando oportunidades...</p>
+  ) : oportunidadesFiltradas.length === 0 ? (
+    <p>Nenhuma oportunidade disponível nesta categoria no momento.</p>
+  ) : (
+    oportunidadesFiltradas.map(item => (
+      <article className="pillar opportunity-card" key={item.id}>
+        <span className="eyebrow">{item.categoria}</span>
+        <h3>{item.titulo}</h3>
+        <p>{item.descricao}</p>
+
+        {item.instituicao && <p>Instituição: {item.instituicao}</p>}
+        {item.local && <p>Local: {item.local}</p>}
+        {item.data_limite && (
+          <p>Inscrições até: {new Date(item.data_limite + 'T12:00:00').toLocaleDateString('pt-BR')}</p>
         )}
-      </div>
+
+        <a
+          href={item.link_inscricao || '#inscricao'}
+          target={item.link_inscricao ? '_blank' : undefined}
+          rel={item.link_inscricao ? 'noopener noreferrer' : undefined}
+        >
+          Tenho interesse →
+        </a>
+      </article>
+    ))
+  )}
+</div>
+
     </section>
 
     
@@ -542,11 +642,28 @@ function Support() {
           Autorizo o contato da equipe sobre minha inscrição.
         </label>
 
-        <button className="btn btn-primary full" type="submit">
-          Enviar inscrição <Send size={15} />
-        </button>
+        
+<button
+  className="btn btn-primary full"
+  type="submit"
+  disabled={enviandoInscricao}
+>
+  {enviandoInscricao ? 'Enviando...' : 'Enviar inscrição'}
+  <Send size={15} />
+</button>
 
-        {enviado && <p className="success-message">Inscrição demonstrativa recebida! Para salvar os dados de verdade, será necessário conectar o formulário ao Supabase.</p>}
+{enviado && (
+  <p className="success-message">
+    Inscrição recebida com sucesso! Nossa equipe poderá entrar em contato. 💗
+  </p>
+)}
+
+{erroInscricao && (
+  <p className="error-message">
+    {erroInscricao}
+  </p>
+)}
+
       </form>
     </section>
 
@@ -1540,246 +1657,1573 @@ function MyOrders() {
     );
 }
 
-function Contact() { let [faq, setFaq] = useState(-1); let questions = ['A Youth Soul realiza adoções diretamente?', 'Como meu negócio pode oferecer vagas de emprego ou estágio?', 'Para onde vai o valor das compras na Loja Alma Livre?', 'Preciso morar em São Paulo para ser voluntário(a)?']; let answers = ['Não. A Youth Soul atua no acolhimento, apoio e fortalecimento de vínculos, respeitando os processos legais e as instituições responsáveis.', 'Sua empresa pode entrar em contato conosco para cadastrar oportunidades afirmativas e conhecer nosso programa de preparação profissional.', '100% do lucro líquido é revertido para ações de moradia, capacitação e autonomia juvenil.', 'Não necessariamente! Entre em contato para conhecer as possibilidades de colaboração presencial e online.']; return <><PageHero eyebrow="💛 Estamos Prontos para Ouvir Você" title={<>Entre em Contato <span>Conosco!</span> 💌</>} sub="Seja para tirar dúvidas, propor uma parceria dos sonhos, voluntariar-se ou apenas mandar um abraço caloroso — sua palavra suaque nossos corações." /><section className="contact-grid wrap"><form className="contact-form" onSubmit={e => { e.preventDefault(); alert('Mensagem enviada! Obrigado pelo carinho 💗') }}><h2>💌 Deixe seu recado carinhoso</h2><p>Prometemos ler cada linha com um sorriso no rosto.</p><div className="form-grid"><label>Como prefere ser chamado? *<input required placeholder="Ex: Clara Silva ou Tia Clara 💗" /></label><label>Seu melhor e-mail *<input required type="email" placeholder="nome@exemplo.com.br" /></label><label>Telefone / WhatsApp<input placeholder="(11) 99999-9999" /></label><label>Motivo do contato *<select required><option value="">Selecione uma opção...</option><option>Dúvidas</option><option>Parcerias</option><option>Voluntariado</option><option>Imprensa</option></select></label><label className="full">Sua mensagem carinhosa *<textarea required rows="4" placeholder="Escreva aqui com todo o seu coração..." /></label></div><label className="check"><input type="checkbox" /> Aceito receber novidades e histórias de superação.</label><button className="btn btn-pink full">Enviar Mensagem com Amor 💌</button></form><aside className="contact-aside"><h2>Fale Conosco Diretamente</h2><p>Estamos a uma mensagem de distância!</p><a className="contact-line" href="mailto:youthsoul4k@gmail.com"><Mail /> E-mail Oficial <b>youthsoul4k@gmail.com</b></a><a className="contact-line" href="https://www.instagram.com/youth_soul4k/" target="_blank" rel="noreferrer"><AtSign /> Instagram <b>@youth_soul4k</b></a><a className="contact-line" href="https://wa.me/5515992552496" target="_blank" rel="noreferrer"><Send /> WhatsApp <b>(15) 99255-2496</b></a><div className="contact-line"><MapPin /> Nossa Sede <b>Vila Olímpia, São Paulo - SP</b></div><div className="map-frame"><iframe title="Mapa da sede da Youth Soul na Vila Olímpia, São Paulo" src="https://www.google.com/maps?q=Vila%20Ol%C3%ADmpia%2C%20S%C3%A3o%20Paulo%20-%20SP&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><a href="https://www.google.com/maps/search/?api=1&query=Vila+Olimpia+Sao+Paulo+SP" target="_blank" rel="noreferrer">Abrir mapa no Google Maps ↗</a></div></aside></section><section className="section wrap"><SectionTitle eyebrow="Tire Suas Dúvidas" title="Perguntas Frequentes 💡" sub="Respostas simples e transparentes para as curiosidades mais comuns sobre nosso propósito." /><div className="faq">{questions.map((q, i) => <div className="faq-item"><button onClick={() => setFaq(faq === i ? -1 : i)}><span>{String(i + 1).padStart(2, '0')}</span>{q}<ChevronDown /></button>{faq === i && <p>{answers[i]}</p>}</div>)}</div></section><section className="cta wrap"><span className="eyebrow">💬 ESTAMOS AQUI PARA CONVERSAR</span><h2>Ainda ficou com alguma dúvida?</h2><p>Fale diretamente com a nossa equipe pelo WhatsApp ou acompanhe a Youth Soul no Instagram.</p><div className="actions center"><a className="btn btn-primary" href="https://wa.me/5515992552496" target="_blank" rel="noreferrer">Conversar pelo WhatsApp <Send size={15} /></a><a className="btn btn-light" href="https://www.instagram.com/youth_soul4k/" target="_blank" rel="noreferrer">Instagram da Youth Soul <AtSign size={15} /></a></div></section></> }
+function Contact() {
+  const [faq, setFaq] = useState(-1);
+  const [enviando, setEnviando] = useState(false);
+  const [enviado, setEnviado] = useState(false);
+  const [erroMensagem, setErroMensagem] = useState('');
+
+  async function enviarMensagem(event) {
+    event.preventDefault();
+
+    const formulario = event.currentTarget;
+    const dados = new FormData(formulario);
+
+    setEnviando(true);
+    setEnviado(false);
+    setErroMensagem('');
+
+    const novaMensagem = {
+      nome: dados.get('nome').trim(),
+      email: dados.get('email').trim(),
+      telefone: dados.get('telefone')?.trim() || null,
+      motivo: dados.get('motivo'),
+      mensagem: dados.get('mensagem').trim(),
+      aceita_novidades: dados.get('aceita_novidades') === 'on'
+    };
+
+    try {
+      const { error } = await supabase
+        .from('mensagens')
+        .insert([novaMensagem]);
+
+      if (error) throw error;
+
+      setEnviado(true);
+      formulario.reset();
+    } catch (error) {
+      console.error('Erro ao enviar mensagem:', error);
+      setErroMensagem('Não foi possível enviar sua mensagem. Tente novamente.');
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  let questions= ['A Youth Soul realiza adoções diretamente?', 'Como meu negócio pode oferecer vagas de emprego ou estágio?', 'Para onde vai o valor das compras na Loja Alma Livre?', 'Preciso morar em São Paulo para ser voluntário(a)?']; let answers = ['Não. A Youth Soul atua no acolhimento, apoio e fortalecimento de vínculos, respeitando os processos legais e as instituições responsáveis.', 'Sua empresa pode entrar em contato conosco para cadastrar oportunidades afirmativas e conhecer nosso programa de preparação profissional.', '100% do lucro líquido é revertido para ações de moradia, capacitação e autonomia juvenil.', 'Não necessariamente! Entre em contato para conhecer as possibilidades de colaboração presencial e online.']; return <><PageHero eyebrow="💛 Estamos Prontos para Ouvir Você" title={<>Entre em Contato <span>Conosco!</span> 💌</>} sub="Seja para tirar dúvidas, propor uma parceria dos sonhos, voluntariar-se ou apenas mandar um abraço caloroso — sua palavra suaque nossos corações." /><section className="contact-grid wrap"><form className="contact-form" onSubmit={enviarMensagem}><h2>💌 Deixe seu recado carinhoso</h2><p>Prometemos ler cada linha com um sorriso no rosto.</p><div className="form-grid"><label>Como prefere ser chamado? *<input name="nome" required placeholder="Ex: Clara Silva ou Tia Clara 💗" /></label><label>Seu melhor e-mail *<input name="email" required type="email" placeholder="nome@exemplo.com.br" /></label><label>Telefone / WhatsApp<input name="telefone" type="tel" placeholder="(11) 99999-9999" /></label><label>Motivo do contato *<select name="motivo" required><option value="">Selecione uma opção...</option><option>Dúvidas</option><option>Parcerias</option><option>Voluntariado</option><option>Imprensa</option></select></label><label className="full">Sua mensagem carinhosa *<textarea name="mensagem" required rows="4" placeholder="Escreva aqui com todo o seu coração..." /></label></div><label className="check"><input name="aceita_novidades" type="checkbox" /> Aceito receber novidades e histórias de superação.</label><button type="submit" disabled={enviando} className="btn btn-pink full">
+  {enviando ? 'Enviando...' : 'Enviar Mensagem com Amor 💌'}
+</button>
+{enviado && <p className="success-message">Mensagem enviada com sucesso! Obrigado pelo carinho 💗</p>}
+{erroMensagem && <p className="error-message">{erroMensagem}</p>}
+</form><aside className="contact-aside"><h2>Fale Conosco Diretamente</h2><p>Estamos a uma mensagem de distância!</p><a className="contact-line" href="mailto:youthsoul4k@gmail.com"><Mail /> E-mail Oficial <b>youthsoul4k@gmail.com</b></a><a className="contact-line" href="https://www.instagram.com/youth_soul4k/" target="_blank" rel="noreferrer"><AtSign /> Instagram <b>@youth_soul4k</b></a><a className="contact-line" href="https://wa.me/5515992552496" target="_blank" rel="noreferrer"><Send /> WhatsApp <b>(15) 99255-2496</b></a><div className="contact-line"><MapPin /> Nossa Sede <b>Vila Olímpia, São Paulo - SP</b></div><div className="map-frame"><iframe title="Mapa da sede da Youth Soul na Vila Olímpia, São Paulo" src="https://www.google.com/maps?q=Vila%20Ol%C3%ADmpia%2C%20S%C3%A3o%20Paulo%20-%20SP&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><a href="https://www.google.com/maps/search/?api=1&query=Vila+Olimpia+Sao+Paulo+SP" target="_blank" rel="noreferrer">Abrir mapa no Google Maps ↗</a></div></aside></section><section className="section wrap"><SectionTitle eyebrow="Tire Suas Dúvidas" title="Perguntas Frequentes 💡" sub="Respostas simples e transparentes para as curiosidades mais comuns sobre nosso propósito." /><div className="faq">{questions.map((q, i) => <div className="faq-item"><button onClick={() => setFaq(faq === i ? -1 : i)}><span>{String(i + 1).padStart(2, '0')}</span>{q}<ChevronDown /></button>{faq === i && <p>{answers[i]}</p>}</div>)}</div></section><section className="cta wrap"><span className="eyebrow">💬 ESTAMOS AQUI PARA CONVERSAR</span><h2>Ainda ficou com alguma dúvida?</h2><p>Fale diretamente com a nossa equipe pelo WhatsApp ou acompanhe a Youth Soul no Instagram.</p><div className="actions center"><a className="btn btn-primary" href="https://wa.me/5515992552496" target="_blank" rel="noreferrer">Conversar pelo WhatsApp <Send size={15} /></a><a className="btn btn-light" href="https://www.instagram.com/youth_soul4k/" target="_blank" rel="noreferrer">Instagram da Youth Soul <AtSign size={15} /></a></div></section></> }
 function PageHero({ eyebrow, title, sub }) { return <section className="page-hero wrap"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{sub}</p></section> }
 function CTA({ title }) { return <section className="cta wrap"><span className="eyebrow">🌟 VENHA SER NOSSO ALIADO DE FUTURO</span><h2>{title}</h2><p>Cada parceria é uma semente de dignidade que germina em forma de estudo, acolhimento, sorriso e autonomia.</p><div className="actions center"><Button href="/contato">Quero fazer parte 💗</Button><Button href="/parceiros" light>Conhecer parcerias</Button></div></section> }
+
+function EventsAdmin() {
+  const [events, setEvents] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [message, setMessage] = useState('');
+
+  const emptyForm = {
+    titulo: '',
+    descricao: '',
+    categoria_id: '',
+    publico_alvo: '',
+    data_evento: '',
+    local: '',
+    imagem_url: '',
+    link_inscricao: '',
+    ativo: true
+  };
+
+  const [form, setForm] = useState(emptyForm);
+
+  async function loadData() {
+    setLoading(true);
+
+    const [eventsResult, categoriesResult] = await Promise.all([
+      supabase
+        .from('eventos')
+        .select('*')
+        .order('criado_em', { ascending: false }),
+
+      supabase
+        .from('categorias_eventos')
+        .select('*')
+        .order('nome')
+    ]);
+
+    if (eventsResult.error || categoriesResult.error) {
+      console.error(eventsResult.error || categoriesResult.error);
+      setMessage('Erro ao carregar os dados.');
+    } else {
+      setEvents(eventsResult.data || []);
+      setCategories(categoriesResult.data || []);
+    }
+
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  function updateField(event) {
+    const { name, value, type, checked } = event.target;
+
+    setForm(current => ({
+      ...current,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  }
+
+  function editEvent(event) {
+    setEditingId(event.id);
+
+    setForm({
+      titulo: event.titulo || '',
+      descricao: event.descricao || '',
+      categoria_id: event.categoria_id || '',
+      publico_alvo: event.publico_alvo || '',
+      data_evento: event.data_evento
+        ? new Date(event.data_evento).toISOString().slice(0, 16)
+        : '',
+      local: event.local || '',
+      imagem_url: event.imagem_url || '',
+      link_inscricao: event.link_inscricao || '',
+      ativo: event.ativo !== false
+    });
+
+    setMessage('');
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setMessage('');
+  }
+
+  async function saveEvent(event) {
+    event.preventDefault();
+    setSaving(true);
+    setMessage('');
+
+    const selectedCategory = categories.find(
+      category => category.id === form.categoria_id
+    );
+
+    const payload = {
+      titulo: form.titulo.trim(),
+      descricao: form.descricao.trim(),
+      categoria: selectedCategory?.nome || '',
+      categoria_id: form.categoria_id || null,
+      publico_alvo: form.publico_alvo.trim() || null,
+      data_evento: form.data_evento
+        ? new Date(form.data_evento).toISOString()
+        : null,
+      local: form.local.trim() || null,
+      imagem_url: form.imagem_url.trim() || null,
+      link_inscricao: form.link_inscricao.trim() || null,
+      ativo: form.ativo
+    };
+
+    const result = editingId
+      ? await supabase
+          .from('eventos')
+          .update(payload)
+          .eq('id', editingId)
+      : await supabase
+          .from('eventos')
+          .insert(payload);
+
+    if (result.error) {
+      console.error(result.error);
+      setMessage('Não foi possível salvar o evento: ' + result.error.message);
+    } else {
+      setMessage(editingId ? 'Evento atualizado!' : 'Evento cadastrado!');
+      setEditingId(null);
+      setForm(emptyForm);
+      await loadData();
+    }
+
+    setSaving(false);
+  }
+
+  async function deleteEvent(id) {
+    const confirmed = window.confirm(
+      'Tem certeza de que deseja excluir este evento?'
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabase
+      .from('eventos')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error(error);
+      setMessage('Não foi possível excluir o evento.');
+    } else {
+      setMessage('Evento excluído!');
+      await loadData();
+    }
+  }
+
+  if (loading) return <p>Carregando eventos...</p>;
+
+  return (
+    <div className="admin-events">
+      <h2>Nossas iniciativas</h2>
+      <p>Cadastre, edite e organize os eventos e campanhas.</p>
+
+      <form className="admin-event-form" onSubmit={saveEvent}>
+        <h3>{editingId ? 'Editar evento' : 'Cadastrar novo evento'}</h3>
+
+        <label>
+          Título *
+          <input
+            name="titulo"
+            value={form.titulo}
+            onChange={updateField}
+            required
+          />
+        </label>
+
+        <label>
+          Descrição *
+          <textarea
+            name="descricao"
+            value={form.descricao}
+            onChange={updateField}
+            required
+          />
+        </label>
+
+        <label>
+          Categoria *
+          <select
+            name="categoria_id"
+            value={form.categoria_id}
+            onChange={updateField}
+            required
+          >
+            <option value="">Selecione uma categoria</option>
+            {categories.map(category => (
+              <option key={category.id} value={category.id}>
+                {category.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Público-alvo
+          <input
+            name="publico_alvo"
+            value={form.publico_alvo}
+            onChange={updateField}
+          />
+        </label>
+
+        <label>
+          Data do evento
+          <input
+            type="datetime-local"
+            name="data_evento"
+            value={form.data_evento}
+            onChange={updateField}
+          />
+        </label>
+
+        <label>
+          Local
+          <input
+            name="local"
+            value={form.local}
+            onChange={updateField}
+          />
+        </label>
+
+        <label>
+          URL da imagem
+          <input
+            name="imagem_url"
+            value={form.imagem_url}
+            onChange={updateField}
+            placeholder="/fotos/evento.jpg"
+          />
+        </label>
+
+        <label>
+          Link de inscrição
+          <input
+            name="link_inscricao"
+            value={form.link_inscricao}
+            onChange={updateField}
+            placeholder="https://..."
+          />
+        </label>
+
+        <label className="admin-event-active">
+          <input
+            type="checkbox"
+            name="ativo"
+            checked={form.ativo}
+            onChange={updateField}
+          />
+          Evento ativo (visível no site)
+        </label>
+
+        <div className="admin-event-actions">
+          <button type="submit" disabled={saving}>
+            {saving ? 'Salvando...' : editingId ? 'Salvar alterações' : 'Cadastrar evento'}
+          </button>
+
+          {editingId && (
+            <button type="button" onClick={cancelEdit}>
+              Cancelar edição
+            </button>
+          )}
+        </div>
+      </form>
+
+      {message && <p role="status">{message}</p>}
+
+      <h3>Eventos cadastrados ({events.length})</h3>
+
+      <div className="admin-event-list">
+        {events.map(event => (
+          <article key={event.id} className="admin-event-card">
+            <div>
+              <strong>{event.titulo}</strong>
+              <p>{event.categoria}</p>
+              <small>
+                {event.ativo ? 'Ativo' : 'Inativo'}
+              </small>
+            </div>
+
+            <div className="admin-event-actions">
+              <button type="button" onClick={() => editEvent(event)}>
+                Editar
+              </button>
+              <button type="button" onClick={() => deleteEvent(event.id)}>
+                Excluir
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OpportunitiesAdmin() {
+  const [opportunities, setOpportunities] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [message, setMessage] = useState('');
+  const [newCategory, setNewCategory] = useState('');
+
+  const emptyForm = {
+    titulo: '',
+    descricao: '',
+    categoria_id: '',
+    instituicao: '',
+    local: '',
+    link_inscricao: '',
+    data_limite: '',
+    ativo: true
+  };
+
+  const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  async function loadData() {
+    setLoading(true);
+
+    const [opportunitiesResult, categoriesResult] = await Promise.all([
+      supabase
+        .from('oportunidades')
+        .select('*')
+        .order('criado_em', { ascending: false }),
+
+      supabase
+        .from('categorias_oportunidades')
+        .select('*')
+        .order('nome')
+    ]);
+
+    if (opportunitiesResult.error || categoriesResult.error) {
+      setMessage('Erro ao carregar os dados.');
+    } else {
+      setOpportunities(opportunitiesResult.data || []);
+      setCategories(categoriesResult.data || []);
+    }
+
+    setLoading(false);
+  }
+
+  function updateField(event) {
+    const { name, value, type, checked } = event.target;
+
+    setForm(previous => ({
+      ...previous,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  }
+
+  function editOpportunity(opportunity) {
+    setEditingId(opportunity.id);
+
+    setForm({
+      titulo: opportunity.titulo || '',
+      descricao: opportunity.descricao || '',
+      categoria_id: opportunity.categoria_id || '',
+      instituicao: opportunity.instituicao || '',
+      local: opportunity.local || '',
+      link_inscricao: opportunity.link_inscricao || '',
+      data_limite: opportunity.data_limite || '',
+      ativo: opportunity.ativo
+    });
+
+    setMessage('');
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setMessage('');
+  }
+
+  async function saveOpportunity(event) {
+    event.preventDefault();
+    setSaving(true);
+    setMessage('');
+
+    const selectedCategory = categories.find(
+      category => category.id === form.categoria_id
+    );
+
+    if (!selectedCategory) {
+      setMessage('Selecione uma categoria.');
+      setSaving(false);
+      return;
+    }
+
+    const data = {
+      titulo: form.titulo.trim(),
+      descricao: form.descricao.trim(),
+      categoria: selectedCategory.nome,
+      categoria_id: selectedCategory.id,
+      instituicao: form.instituicao.trim() || null,
+      local: form.local.trim() || null,
+      link_inscricao: form.link_inscricao.trim() || null,
+      data_limite: form.data_limite || null,
+      ativo: form.ativo
+    };
+
+    const { error } = editingId
+      ? await supabase
+          .from('oportunidades')
+          .update(data)
+          .eq('id', editingId)
+      : await supabase
+          .from('oportunidades')
+          .insert(data);
+
+    if (error) {
+      setMessage('Erro ao salvar: ' + error.message);
+    } else {
+      setMessage('Oportunidade salva com sucesso!');
+      cancelEdit();
+      await loadData();
+    }
+
+    setSaving(false);
+  }
+
+  async function deleteOpportunity(id) {
+    if (!window.confirm('Deseja excluir esta oportunidade?')) return;
+
+    const { error } = await supabase
+      .from('oportunidades')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      setMessage('Erro ao excluir: ' + error.message);
+    } else {
+      setMessage('Oportunidade excluída!');
+      await loadData();
+    }
+  }
+
+  async function addCategory(event) {
+    event.preventDefault();
+
+    const nome = newCategory.trim();
+
+    if (!nome) return;
+
+    const { error } = await supabase
+      .from('categorias_oportunidades')
+      .insert({ nome });
+
+    if (error) {
+      setMessage('Erro ao cadastrar categoria: ' + error.message);
+    } else {
+      setNewCategory('');
+      setMessage('Categoria cadastrada!');
+      await loadData();
+    }
+  }
+
+  async function deleteCategory(id) {
+    const used = opportunities.some(
+      opportunity => opportunity.categoria_id === id
+    );
+
+    if (used) {
+      setMessage('Esta categoria está sendo utilizada por uma oportunidade. Altere a categoria dessa oportunidade antes de excluir.');
+      return;
+    }
+
+    if (!window.confirm('Deseja excluir esta categoria?')) return;
+
+    const { error } = await supabase
+      .from('categorias_oportunidades')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      setMessage('Erro ao excluir categoria: ' + error.message);
+    } else {
+      setMessage('Categoria excluída!');
+      await loadData();
+    }
+  }
+
+  return (
+    <div className="admin-events">
+      <h3>Gerenciar oportunidades</h3>
+
+      <form className="admin-event-form" onSubmit={saveOpportunity}>
+        <label>
+          Título da oportunidade
+          <input
+            name="titulo"
+            value={form.titulo}
+            onChange={updateField}
+            required
+          />
+        </label>
+
+        <label>
+          Descrição
+          <textarea
+            name="descricao"
+            value={form.descricao}
+            onChange={updateField}
+            required
+          />
+        </label>
+
+        <label>
+          Categoria
+          <select
+            name="categoria_id"
+            value={form.categoria_id}
+            onChange={updateField}
+            required
+          >
+            <option value="">Selecione uma categoria</option>
+            {categories.map(category => (
+              <option key={category.id} value={category.id}>
+                {category.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Instituição
+          <input
+            name="instituicao"
+            value={form.instituicao}
+            onChange={updateField}
+          />
+        </label>
+
+        <label>
+          Local
+          <input
+            name="local"
+            value={form.local}
+            onChange={updateField}
+          />
+        </label>
+
+        <label>
+          Link de inscrição
+          <input
+            type="url"
+            name="link_inscricao"
+            value={form.link_inscricao}
+            onChange={updateField}
+          />
+        </label>
+
+        <label>
+          Data limite
+          <input
+            type="date"
+            name="data_limite"
+            value={form.data_limite}
+            onChange={updateField}
+          />
+        </label>
+
+        <label>
+          <input
+            type="checkbox"
+            name="ativo"
+            checked={form.ativo}
+            onChange={updateField}
+          />
+          Oportunidade ativa
+        </label>
+
+        <div className="admin-event-actions">
+          <button type="submit" disabled={saving}>
+            {saving
+              ? 'Salvando...'
+              : editingId
+                ? 'Salvar alterações'
+                : 'Cadastrar oportunidade'}
+          </button>
+
+          {editingId && (
+            <button type="button" onClick={cancelEdit}>
+              Cancelar edição
+            </button>
+          )}
+        </div>
+      </form>
+
+      <h3>Categorias</h3>
+
+      <form onSubmit={addCategory}>
+        <input
+          value={newCategory}
+          onChange={event => setNewCategory(event.target.value)}
+          placeholder="Nome da nova categoria"
+          required
+        />
+        <button type="submit">Adicionar categoria</button>
+      </form>
+
+      <div className="admin-event-list">
+        {categories.map(category => (
+          <article key={category.id} className="admin-event-card">
+            <strong>{category.nome}</strong>
+            <button
+              type="button"
+              onClick={() => deleteCategory(category.id)}
+            >
+              Excluir categoria
+            </button>
+          </article>
+        ))}
+      </div>
+
+      {message && <p role="status">{message}</p>}
+
+      <h3>Oportunidades cadastradas ({opportunities.length})</h3>
+
+      {loading ? (
+        <p>Carregando oportunidades...</p>
+      ) : (
+        <div className="admin-event-list">
+          {opportunities.map(opportunity => (
+            <article
+              key={opportunity.id}
+              className="admin-event-card"
+            >
+              <div>
+                <strong>{opportunity.titulo}</strong>
+                <p>{opportunity.categoria}</p>
+                <small>
+                  {opportunity.ativo ? 'Ativa' : 'Inativa'}
+                </small>
+              </div>
+
+              <div className="admin-event-actions">
+                <button
+                  type="button"
+                  onClick={() => editOpportunity(opportunity)}
+                >
+                  Editar
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => deleteOpportunity(opportunity.id)}
+                >
+                  Excluir
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AcolhedorAdmin() {
+  const [inscricoes, setInscricoes] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    async function carregarInscricoes() {
+      setCarregando(true);
+      setErro('');
+
+      const { data, error } = await supabase
+        .from('inscricoes_acolhedor')
+        .select('*')
+        .order('criado_em', { ascending: false });
+
+      if (error) {
+        console.error('Erro ao carregar inscrições:', error);
+        setErro('Não foi possível carregar as inscrições.');
+      } else {
+        setInscricoes(data || []);
+      }
+
+      setCarregando(false);
+    }
+
+    carregarInscricoes();
+  }, []);
+
+  return (
+    <div className="admin-events">
+      <h3>Inscrições recebidas</h3>
+
+      {carregando ? (
+        <p>Carregando inscrições...</p>
+      ) : erro ? (
+        <p>{erro}</p>
+      ) : inscricoes.length === 0 ? (
+        <p>Nenhuma inscrição recebida ainda.</p>
+      ) : (
+        <div className="admin-event-list">
+          {inscricoes.map(inscricao => (
+            <article className="admin-event-card" key={inscricao.id}>
+              <div>
+                <strong>{inscricao.nome}</strong>
+                <p>Idade: {inscricao.idade} anos</p>
+                <p>WhatsApp: {inscricao.whatsapp}</p>
+                <p>Cidade: {inscricao.cidade}</p>
+                <p>Necessidade: {inscricao.necessidade}</p>
+                <small>
+                  Recebida em: {new Date(inscricao.criado_em).toLocaleString('pt-BR')}
+                </small>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+function MensagensAdmin() {
+  const [mensagens, setMensagens] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    async function carregarMensagens() {
+      setCarregando(true);
+      setErro('');
+
+      const { data, error } = await supabase
+        .from('mensagens')
+        .select('*')
+        .order('criado_em', { ascending: false });
+
+      if (error) {
+        console.error('Erro ao carregar mensagens:', error);
+        setErro('Não foi possível carregar as mensagens.');
+      } else {
+        setMensagens(data || []);
+      }
+
+      setCarregando(false);
+    }
+
+    carregarMensagens();
+  }, []);
+
+  return (
+    <section className="admin-events">
+      <h2>Mensagens recebidas</h2>
+      <p>Mensagens enviadas pelo formulário de contato.</p>
+
+      {carregando && <p>Carregando mensagens...</p>}
+      {erro && <p>{erro}</p>}
+
+      {!carregando && !erro && mensagens.length === 0 && (
+        <p>Nenhuma mensagem recebida ainda.</p>
+      )}
+
+      <div className="admin-event-list">
+        {mensagens.map(mensagem => (
+          <article className="admin-event-card" key={mensagem.id}>
+            <h3>{mensagem.nome}</h3>
+            <p><strong>E-mail:</strong> {mensagem.email}</p>
+            <p><strong>Telefone:</strong> {mensagem.telefone || 'Não informado'}</p>
+            <p><strong>Motivo:</strong> {mensagem.motivo}</p>
+            <p><strong>Mensagem:</strong> {mensagem.mensagem}</p>
+            <p>
+              <strong>Novidades:</strong>{' '}
+              {mensagem.aceita_novidades ? 'Sim' : 'Não'}
+            </p>
+            <small>
+              {new Date(mensagem.criado_em).toLocaleString('pt-BR')}
+            </small>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+function FeaturedProductsAdmin() {
+  const [products, setProducts] = useState([]);
+  const [featuredItems, setFeaturedItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState(null);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    async function loadData() {
+      setLoading(true);
+
+      const [productsResult, featuredResult] = await Promise.all([
+        supabase
+          .from('produtos')
+          .select('id, nome, preco, categoria, imagem_principal_url')
+          .eq('ativo', true)
+          .order('nome'),
+
+        supabase
+          .from('produtos_destaque')
+          .select('produto_id, ordem')
+          .order('ordem', { ascending: true })
+      ]);
+
+      if (productsResult.error || featuredResult.error) {
+        console.error(
+          'Erro ao carregar produtos:',
+          productsResult.error || featuredResult.error
+        );
+        setMessage('Não foi possível carregar os produtos.');
+      } else {
+        setProducts(productsResult.data || []);
+        setFeaturedItems(featuredResult.data || []);
+      }
+
+      setLoading(false);
+    }
+
+    loadData();
+  }, []);
+
+  async function toggleFeatured(product) {
+    setSavingId(product.id);
+    setMessage('');
+
+    const isFeatured = featuredItems.some(
+      item => item.produto_id === product.id
+    );
+
+    let result;
+
+    if (isFeatured) {
+      result = await supabase
+        .from('produtos_destaque')
+        .delete()
+        .eq('produto_id', product.id);
+    } else {
+      const nextOrder =
+        Math.max(0, ...featuredItems.map(item => item.ordem)) + 1;
+
+      result = await supabase
+        .from('produtos_destaque')
+        .insert({
+          produto_id: product.id,
+          ordem: nextOrder
+        });
+    }
+
+    if (result.error) {
+      console.error('Erro ao atualizar destaque:', result.error);
+      setMessage('Não foi possível atualizar. Tente novamente.');
+    } else {
+      if (isFeatured) {
+        setFeaturedItems(current =>
+          current.filter(item => item.produto_id !== product.id)
+        );
+        setMessage('Produto removido dos destaques!');
+      } else {
+        const nextOrder =
+          Math.max(0, ...featuredItems.map(item => item.ordem)) + 1;
+
+        setFeaturedItems(current => [
+          ...current,
+          { produto_id: product.id, ordem: nextOrder }
+        ]);
+        setMessage('Produto adicionado aos destaques!');
+      }
+    }
+
+    setSavingId(null);
+  }
+
+  if (loading) {
+    return <p>Carregando produtos...</p>;
+  }
+
+  return (
+    <div>
+      <h2>Produtos em destaque</h2>
+      <p>
+        Marque os produtos que deseja exibir na página inicial.
+        As alterações são salvas automaticamente.
+      </p>
+
+      <p>
+        <strong>
+          {featuredItems.length} produto(s) selecionado(s)
+        </strong>
+      </p>
+
+      {message && <p role="status">{message}</p>}
+
+      <div className="admin-products-list">
+        {products.map(product => {
+          const isFeatured = featuredItems.some(
+            item => item.produto_id === product.id
+          );
+
+          return (
+            <label
+              key={product.id}
+              className="admin-product-option"
+            >
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                disabled={savingId !== null}
+                onChange={() => toggleFeatured(product)}
+              />
+
+              {product.imagem_principal_url && (
+                <img
+                  src={product.imagem_principal_url}
+                  alt={product.nome}
+                />
+              )}
+
+              <span>
+                <strong>{product.nome}</strong>
+                <small>
+                  R$ {Number(product.preco).toFixed(2).replace('.', ',')}
+                  {' · '}
+                  {product.categoria || 'Sem categoria'}
+                </small>
+              </span>
+
+              {savingId === product.id && (
+                <small>Salvando...</small>
+              )}
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function FeaturedHomeProducts() {
+  const [featured, setFeatured] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadFeatured() {
+      const { data, error } = await supabase
+        .from('produtos_destaque')
+        .select(`
+          ordem,
+          produto:produtos!inner (
+            id,
+            nome,
+            descricao_curta,
+            descricao_detalhada,
+            preco,
+            categoria,
+            imagem_principal_url,
+            ativo
+          )
+        `)
+        .eq('produto.ativo', true)
+        .order('ordem', { ascending: true });
+
+      if (!active) return;
+
+      if (error) {
+        console.error('Erro ao carregar produtos em destaque:', error);
+        setFeatured([]);
+      } else {
+        setFeatured(
+          (data || []).map(({ produto }) => ({
+            id: produto.id,
+            name: produto.nome,
+            price: Number(produto.preco).toLocaleString('pt-BR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            }),
+            tag: produto.categoria || 'Loja Alma Livre',
+            desc: produto.descricao_curta || produto.descricao_detalhada || '',
+            photo: produto.imagem_principal_url || ''
+          }))
+        );
+      }
+
+      setLoading(false);
+    }
+
+    loadFeatured();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) {
+    return <p>Carregando produtos...</p>;
+  }
+
+  return featured.map(produto => (
+    <ProductMini key={produto.id} p={produto} />
+  ));
+}
+
 function ProductMini({ p }) { return <article className="mini-product"><img src={p.photo} /><div><span className="eyebrow">{p.tag}</span><h3>{p.name}</h3><p>{p.desc}</p><b className="price">{p.price}</b><a href="/loja">Quero Apoiar →</a></div></article> }
 
 function App() {
-    const [user, setUser] = useState(null);
-    const [authOpen, setAuthOpen] = useState(false);
-    const [authMode, setAuthMode] = useState('login');
-    const [authEmail, setAuthEmail] = useState('');
-    const [authName, setAuthName] = useState('');
-    const [authPassword, setAuthPassword] = useState('');
-    const [authMessage, setAuthMessage] = useState('');
-    const [authLoading, setAuthLoading] = useState(false);
-    const [pendingProduct, setPendingProduct] = useState(null);
+  const [user, setUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(true);
+  const [adminSection, setAdminSection] = useState('inicio');
 
-    useEffect(() => {
-        let active = true;
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authName, setAuthName] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [recoveryMode, setRecoveryMode] = useState(false);
+const [newPassword, setNewPassword] = useState('');
+  const [authMessage, setAuthMessage] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [pendingProduct, setPendingProduct] = useState(null);
 
-        const initializeAuth = async () => {
-            const { data, error } = await supabase.auth.getSession();
+  useEffect(() => {
+    let active = true;
 
-            if (error) {
-                console.error('Erro ao recuperar sessão:', error.message);
-                return;
-            }
+    const initializeAuth = async () => {
+      const { data, error } = await supabase.auth.getSession();
 
-            if (active) {
-                setUser(data.session?.user ?? null);
-            }
-        };
+      if (error) {
+        console.error('Erro ao recuperar sessão:', error.message);
+        return;
+      }
 
-        initializeAuth();
+      if (active) {
+        setUser(data.session?.user ?? null);
+      }
+    };
 
-        const { data: authListener } = supabase.auth.onAuthStateChange(
-            (_event, session) => {
-                if (active) {
-                    setUser(session?.user ?? null);
-                }
-            }
-        );
+    initializeAuth();
 
-        return () => {
-            active = false;
-            authListener.subscription.unsubscribe();
-        };
-    }, []);
-    
-const handleAuth = async (e) => {
+    const { data: authListener } =
+      supabase.auth.onAuthStateChange((event, session) => {
+  if (active) {
+    setUser(session?.user ?? null);
+
+    if (event === 'PASSWORD_RECOVERY') {
+      setRecoveryMode(true);
+      setAuthOpen(true);
+      setAuthMessage('Crie sua nova senha para continuar.');
+    }
+  }
+});
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const verificarAdministrador = async () => {
+      if (!user) {
+        setIsAdmin(false);
+        setAdminLoading(false);
+        return;
+      }
+
+      setAdminLoading(true);
+
+      const { data, error } = await supabase.rpc('is_admin');
+
+      if (!active) return;
+
+      if (error) {
+        console.error('Erro ao verificar administrador:', error);
+        setIsAdmin(false);
+      } else {
+        setIsAdmin(data === true);
+      }
+
+      setAdminLoading(false);
+    };
+
+    verificarAdministrador();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const handleAuth = async (e) => {
     e.preventDefault();
+    setAuthLoading(true);
+    setAuthMessage('');
+
+    try {
+      if (authMode === 'login') {
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email: authEmail,
+            password: authPassword
+          });
+
+        if (error) throw error;
+
+        setUser(data.user);
+        setAuthOpen(false);
+        setAuthPassword('');
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail,
+          password: authPassword,
+          options: {
+            data: {
+              full_name: authName.trim()
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session && data.user) {
+          setUser(data.user);
+          setAuthOpen(false);
+          setAuthPassword('');
+        } else {
+          setAuthMessage(
+            'Cadastro realizado! Confira seu e-mail para confirmar a conta.'
+          );
+          setAuthMode('login');
+          setAuthPassword('');
+        }
+      }
+    } catch (error) {
+      setAuthMessage(error.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+  const handleMagicLink = async () => {
+    if (!authEmail.trim()) {
+      setAuthMessage('Digite seu e-mail primeiro.');
+      return;
+    }
 
     setAuthLoading(true);
     setAuthMessage('');
 
     try {
-        if (authMode === 'login') {
-            const { data, error } = await supabase.auth.signInWithPassword({
-                email: authEmail,
-                password: authPassword
-            });
-
-            if (error) throw error;
-
-            setUser(data.user);
-            setAuthOpen(false);
-            setAuthPassword('');
-        } else {
-           const { data, error } = await supabase.auth.signUp({
-    email: authEmail,
-    password: authPassword,
-    options: {
-        data: {
-            full_name: authName.trim()
+      const { error } = await supabase.auth.signInWithOtp({
+        email: authEmail.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/admin`
         }
-    }
-});
-            if (error) throw error;
+      });
 
-            if (data.session && data.user) {
-                setUser(data.user);
-                setAuthOpen(false);
-                setAuthPassword('');
-            } else {
-                setAuthMessage(
-                    'Cadastro realizado! Confira seu e-mail para confirmar a conta. Depois, entre para adicionar o produto.'
-                );
-                setAuthMode('login');
-                setAuthPassword('');
-            }
-        }
+      if (error) throw error;
+
+      setAuthMessage(
+        'Link enviado! Confira sua caixa de entrada e clique no link para entrar.'
+      );
     } catch (error) {
-        setAuthMessage(error.message);
+      setAuthMessage(error.message);
     } finally {
-        setAuthLoading(false);
+      setAuthLoading(false);
     }
+  };
+  const handlePasswordReset = async () => {
+  if (!authEmail.trim()) {
+    setAuthMessage('Digite seu e-mail primeiro.');
+    return;
+  }
+
+  setAuthLoading(true);
+  setAuthMessage('');
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      authEmail.trim(),
+      {
+        redirectTo: `${window.location.origin}/admin`
+      }
+    );
+
+    if (error) throw error;
+
+    setAuthMessage(
+      'Enviamos um link para você cadastrar sua nova senha. Confira seu e-mail.'
+    );
+  } catch (error) {
+    setAuthMessage(error.message);
+  } finally {
+    setAuthLoading(false);
+  }
 };
+  const handlePasswordRecovery = async (e) => {
+  e.preventDefault();
+  setAuthLoading(true);
+  setAuthMessage('');
 
-    let path = location.pathname;
+  if (newPassword.length < 6) {
+    setAuthMessage('A senha precisa ter pelo menos 6 caracteres.');
+    setAuthLoading(false);
+    return;
+  }
 
-    let Page =
-        path === '/quem-somos' ? About :
-        path === '/iniciativas' ? Initiatives :
+  try {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) throw error;
+
+    setRecoveryMode(false);
+    setNewPassword('');
+    setAuthPassword('');
+    setAuthMessage('Senha atualizada com sucesso! Você já pode entrar.');
+  } catch (error) {
+    setAuthMessage(error.message);
+  } finally {
+    setAuthLoading(false);
+  }
+};
+  const path = window.location.pathname;
+  const isAdminRoute = path === '/admin';
+
+  let Page =
+    path === '/quem-somos' ? About :
+      path === '/iniciativas' ? Initiatives :
         path === '/apoio-aos-jovens' ? Support :
-        path === '/parceiros' ? Partners :
-        path === '/loja' ? Shop :
-        path === '/meus-pedidos' ? MyOrders :
-        path === '/contato' ? Contact :
-        Home;
+          path === '/parceiros' ? Partners :
+            path === '/loja' ? Shop :
+              path === '/meus-pedidos' ? MyOrders :
+                path === '/contato' ? Contact :
+                  Home;
 
-    return (
-        <AuthContext.Provider value={{
-            user,
-            setUser,
-            authOpen,
-            setAuthOpen,
-            authMode,
-            setAuthMode,
-            authEmail,
-            setAuthEmail,
-            authName,
-            setAuthName,
-            authPassword,
-            setAuthPassword,
-            authMessage,
-            setAuthMessage,
-            authLoading,
-            setAuthLoading,
-            pendingProduct,
-            setPendingProduct,
-            handleAuth
-        }}>
-            <Header />
-            <main><Page /></main>
-            <Footer />
-            <a className="floating-heart" href="/contato">💗</a>
-            {authOpen && (
-    <div className="auth-overlay">
-        <section className="auth-modal">
-            <button
-                type="button"
-                className="auth-close"
+  return (
+    <AuthContext.Provider value={{
+      user,
+      setUser,
+      isAdmin,
+      adminLoading,
+      authOpen,
+      setAuthOpen,
+      authMode,
+      setAuthMode,
+      authEmail,
+      setAuthEmail,
+      authName,
+      setAuthName,
+      authPassword,
+      setAuthPassword,
+      authMessage,
+      setAuthMessage,
+      authLoading,
+      setAuthLoading,
+      pendingProduct,
+      setPendingProduct,
+      handleAuth
+    }}>
+      <Header />
+
+      <main>
+        {isAdminRoute ? (
+          !user ? (
+            <section className="wrap section">
+              <h1>Área administrativa</h1>
+              <p>Entre na sua conta para continuar.</p>
+              <button
+                className="btn btn-primary"
                 onClick={() => {
-                    setAuthOpen(false);
-                    setAuthMessage('');
+                  setAuthMode('login');
+                  setAuthOpen(true);
                 }}
-                aria-label="Fechar"
+              >
+                Fazer login
+              </button>
+            </section>
+          ) : adminLoading ? (
+            <section className="wrap section">
+              <h1>Verificando acesso...</h1>
+              <p>Aguarde enquanto confirmamos suas permissões.</p>
+            </section>
+          ) : isAdmin ? (
+            
+<section className="wrap section admin-panel">
+  <span className="eyebrow">YOUTH SOUL</span>
+  <h1>Painel administrativo</h1>
+  <p>Bem-vinda à área de administração!</p>
+
+  <div className="admin-layout">
+    <nav className="admin-menu" aria-label="Menu administrativo">
+      <button className={adminSection === 'inicio' ? 'active' : ''} onClick={() => setAdminSection('inicio')}>Página inicial</button>
+      <button className={adminSection === 'iniciativas' ? 'active' : ''} onClick={() => setAdminSection('iniciativas')}>Nossas iniciativas</button>
+      <button className={adminSection === 'apoio' ? 'active' : ''} onClick={() => setAdminSection('apoio')}>Apoio aos jovens</button>
+      <button className={adminSection === 'acolhedor' ? 'active' : ''} onClick={() => setAdminSection('acolhedor')}>Espaço Acolhedor</button>
+      <button className={adminSection === 'mensagens' ? 'active' : ''} onClick={() => setAdminSection('mensagens')}>Mensagens</button>
+    </nav>
+
+    <div className="admin-content">
+      {adminSection === 'inicio' && (
+        <>
+          <h2>Página inicial</h2>
+          <FeaturedProductsAdmin />
+        </>
+      )}
+
+      {adminSection === 'iniciativas' && (
+        <>
+          <h2>Nossas iniciativas</h2>
+          <EventsAdmin />
+        </>
+      )}
+
+      {adminSection === 'apoio' && (
+  <>
+    <h2>Apoio aos jovens</h2>
+    <p>Gerencie vagas, cursos, oportunidades e mentorias.</p>
+    <OpportunitiesAdmin />
+  </>
+)}
+
+      {adminSection === 'acolhedor' && (
+  <>
+    <h2>Espaço Acolhedor</h2>
+    <p>Consulte as inscrições recebidas pelo formulário.</p>
+    <AcolhedorAdmin />
+  </>
+)}
+
+      {adminSection === 'mensagens' && (
+  <MensagensAdmin />
+)}
+    </div>
+  </div>
+</section>
+
+          ) : (
+            <section className="wrap section">
+              <h1>Acesso não autorizado</h1>
+              <p>Sua conta não possui permissão para acessar esta área.</p>
+            </section>
+          )
+        ) : (
+          <Page />
+        )}
+      </main>
+
+      <Footer />
+
+      <a className="floating-heart" href="/contato">💗</a>
+
+      {authOpen && (
+        <div className="auth-overlay">
+          <section className="auth-modal">
+            <button
+              type="button"
+              className="auth-close"
+              onClick={() => {
+                setAuthOpen(false);
+                setAuthMessage('');
+              }}
+              aria-label="Fechar"
             >
-                <X size={22} />
+              <X size={22} />
             </button>
 
-            <span className="eyebrow">💗 LOJA ALMA LIVRE</span>
+            <span className="eyebrow">
+              💗 {isAdminRoute ? 'ÁREA ADMINISTRATIVA' : 'LOJA ALMA LIVRE'}
+            </span>
 
             <h2>
-                {authMode === 'login'
-                    ? 'Entre na sua conta'
-                    : 'Crie sua conta'}
-            </h2>
+  {recoveryMode
+    ? 'Crie sua nova senha'
+    : authMode === 'login'
+      ? 'Entre na sua conta'
+      : 'Crie sua conta'}
+</h2>
 
             <p>
-                Entre ou cadastre-se para salvar sua sacola e continuar
-                apoiando a Youth Soul.
+              {isAdminRoute
+                ? 'Entre com sua conta autorizada para acessar a administração.'
+                : 'Entre ou cadastre-se para salvar sua sacola e continuar apoiando a Youth Soul.'}
             </p>
 
-            <form onSubmit={handleAuth}>
+            <form onSubmit={recoveryMode ? handlePasswordRecovery : handleAuth}>
               {authMode === 'signup' && (
-    <label>
-        Nome completo
-        <input
-            type="text"
-            value={authName}
-            onChange={e => setAuthName(e.target.value)}
-            placeholder="Digite seu nome"
-            required
-        />
-    </label>
+                <label>
+                  Nome completo
+                  <input
+                    type="text"
+                    value={authName}
+                    onChange={e => setAuthName(e.target.value)}
+                    placeholder="Digite seu nome"
+                    required
+                  />
+                </label>
+              )}
+
+              {!recoveryMode && (
+  <label>
+    E-mail
+    <input
+      type="email"
+      value={authEmail}
+      onChange={e => setAuthEmail(e.target.value)}
+      placeholder="seuemail@exemplo.com"
+      required
+    />
+  </label>
 )}
-                <label>
-                    E-mail
-                    <input
-                        type="email"
-                        value={authEmail}
-                        onChange={e => setAuthEmail(e.target.value)}
-                        placeholder="seuemail@exemplo.com"
-                        required
-                    />
-                </label>
 
-                <label>
-                    Senha
-                    <input
-                        type="password"
-                        value={authPassword}
-                        onChange={e => setAuthPassword(e.target.value)}
-                        placeholder="Digite sua senha"
-                        minLength={6}
-                        required
-                    />
-                </label>
+              {recoveryMode ? (
+  <label>
+    Nova senha
+    <input
+      type="password"
+      value={newPassword}
+      onChange={e => setNewPassword(e.target.value)}
+      placeholder="Digite sua nova senha"
+      minLength={6}
+      required
+    />
+  </label>
+) : (
+  <label>
+    Senha
+    <input
+      type="password"
+      value={authPassword}
+      onChange={e => setAuthPassword(e.target.value)}
+      placeholder="Digite sua senha"
+      minLength={6}
+      required
+    />
+  </label>
+)}
 
-                {authMessage && (
-                    <p className="auth-message">{authMessage}</p>
-                )}
+              {authMessage && (
+                <p className="auth-message">{authMessage}</p>
+              )}
 
+              <button
+                type="submit"
+                className="btn btn-primary full"
+                disabled={authLoading}
+              >
+                {authLoading
+  ? 'Aguarde...'
+  : recoveryMode
+    ? 'Salvar nova senha'
+    : authMode === 'login'
+      ? 'Entrar na minha conta'
+      : 'Criar minha conta'}
+              </button>
+               {isAdminRoute && authMode === 'login' && !recoveryMode && (
+  <button
+    type="button"
+    className="btn btn-secondary full"
+    onClick={handlePasswordReset}
+    disabled={authLoading}
+  >
+    Esqueci minha senha
+  </button>
+)}
+              {isAdminRoute && authMode === 'login' && !recoveryMode && (
                 <button
-                    type="submit"
-                    className="btn btn-primary full"
-                    disabled={authLoading}
+                  type="button"
+                  className="btn btn-secondary full"
+                  onClick={handleMagicLink}
+                  disabled={authLoading}
                 >
-                    {authLoading
-                        ? 'Aguarde...'
-                        : authMode === 'login'
-                            ? 'Entrar na minha conta'
-                            : 'Criar minha conta'}
+                  Entrar por link no e-mail
                 </button>
+              )}
             </form>
 
-            <div className="auth-switch">
+            {!isAdminRoute && (
+              <div className="auth-switch">
                 {authMode === 'login'
-                    ? 'Ainda não tem uma conta?'
-                    : 'Já possui uma conta?'}
+                  ? 'Ainda não tem uma conta?'
+                  : 'Já possui uma conta?'}
 
                 <button
-                    type="button"
-                    onClick={() => {
-                        setAuthMode(
-                            authMode === 'login' ? 'signup' : 'login'
-                        );
-                        setAuthMessage('');
-                    }}
+                  type="button"
+                  onClick={() => {
+                    setAuthMode(
+                      authMode === 'login' ? 'signup' : 'login'
+                    );
+                    setAuthMessage('');
+                  }}
                 >
-                    {authMode === 'login'
-                        ? 'Cadastre-se'
-                        : 'Fazer login'}
+                  {authMode === 'login'
+                    ? 'Cadastre-se'
+                    : 'Fazer login'}
                 </button>
-            </div>
-        </section>
-    </div>
-)}
-        </AuthContext.Provider>
-    );
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </AuthContext.Provider>
+  );
 }
+
 
 createRoot(document.getElementById('root')).render(<App />);
