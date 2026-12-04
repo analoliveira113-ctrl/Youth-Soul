@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, createContext, useContext } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Heart, Menu, X, ShoppingBag, ArrowRight, Sparkles, AtSign, Mail, MapPin, ChevronDown, Send, Star, Leaf, Users, GraduationCap, HandHeart, BriefcaseBusiness, House, CheckCircle2 } from 'lucide-react';
 import './style.css';
 import { supabase } from './services/supabase';
+const AuthContext = createContext(null);
 
 const nav = [['Início', '/'], ['Quem somos', '/quem-somos'], ['Nossas iniciativas', '/iniciativas'], ['Apoio aos jovens', '/apoio-aos-jovens'], ['Parceiros', '/parceiros'], ['Loja Alma Livre', '/loja'], ['Contato', '/contato']];
 const img = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -21,7 +22,65 @@ const products = [
     { name: 'Garrafa térmica', price: '49,90', tag: 'Cores da identidade', desc: 'Garrafa térmica com logo pequena. Opções em verde, amarelo, rosa, azul, branco e preto.', photo: '/garrafas-termicas.jpg', category: 'Acessórios' },
     { name: 'Camiseta com frase', price: '70,90', tag: 'Mensagem especial', desc: 'Uma camiseta com frase afetiva para espalhar esperança: “Sonhe, acredite e floresça. Você merece um mundo de possibilidades.”', photo: '/camiseta-masculina.jpg', category: 'Vestuário' }
 ];
-function Header() { const [open, setOpen] = useState(false); return <><div className="announcement">✨ Frete Solidário Grátis para todo o Brasil • 100% de Amor e Apoio aos Nossos Jovens! 🎒🎁</div><header className="header"><a className="brand" href="/"><img src="/youth-soul-logo.png" alt="Youth Soul" /></a><button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label="Abrir menu">{open ? <X /> : <Menu />}</button><nav className={open ? 'nav open' : 'nav'}>{nav.map(([n, p]) => <a key={p} href={p} onClick={() => setOpen(false)} className={location.pathname === p ? 'active' : ''}>{n}{n === 'Loja Alma Livre' && <em>NOVO</em>}</a>)}</nav><div className="head-actions"><a className="btn btn-dark" href="/contato">Faça Parte <Heart size={14} /></a></div></header></> }
+function Header() {
+    const [open, setOpen] = useState(false);
+    const { user, setAuthOpen, setAuthMode } = useContext(AuthContext); return <><div className="announcement">✨ Frete Solidário Grátis para todo o Brasil • 100% de Amor e Apoio aos Nossos Jovens! 🎒🎁</div><header className="header"><a className="brand" href="/"><img src="/youth-soul-logo.png" alt="Youth Soul" /></a><button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label="Abrir menu">{open ? <X /> : <Menu />}</button><nav className={open ? 'nav open' : 'nav'}>{nav.map(([n, p]) => <a key={p} href={p} onClick={() => setOpen(false)} className={location.pathname === p ? 'active' : ''}>{n}{n === 'Loja Alma Livre' && <em>NOVO</em>}</a>)}{user && (
+    <a
+        href="/meus-pedidos"
+        onClick={() => setOpen(false)}
+        className={location.pathname === '/meus-pedidos' ? 'active' : ''}
+    >
+        Meus Pedidos
+    </a>
+)}</nav><div className="head-actions">
+    {user ? (
+    <>
+        <span className="btn btn-dark">
+            Olá, {
+                user.user_metadata?.full_name?.trim().split(/\s+/)[0]
+                || user.email?.split('@')[0]
+            }!
+            <Heart size={14} />
+                </span>
+
+
+        <button
+            className="btn btn-primary"
+            onClick={async () => {
+                const { error } = await supabase.auth.signOut();
+
+                if (error) {
+                    alert('Não foi possível desconectar: ' + error.message);
+                }
+            }}
+        >
+            Sair
+        </button>
+    </>
+) : (
+        <>
+            <button
+                className="btn btn-dark"
+                onClick={() => {
+                    setAuthMode('login');
+                    setAuthOpen(true);
+                }}
+            >
+                Entrar
+            </button>
+
+            <button
+                className="btn btn-primary"
+                onClick={() => {
+                    setAuthMode('signup');
+                    setAuthOpen(true);
+                }}
+            >
+                Criar conta
+            </button>
+        </>
+    )}
+</div></header></> }
 function Footer() { return <footer className="footer"><div className="footer-grid"><div><a className="brand footer-brand" href="/"><img src="/youth-soul-logo.png" alt="Youth Soul" /></a><p>Acolhemos histórias, capacitamos e iluminamos trajetórias para um futuro vibrante.</p><div className="tags"><span>#JuventudeVibrante</span><span>#AlmaLivre</span><span>#ImpactoSocial</span></div></div><div><h4>Páginas Principais</h4>{nav.slice(0, 6).map(([n, p]) => <a key={p} href={p}>• {n}</a>)}</div><div><h4>Comunidade & Contato</h4><p>Instagram: <a href="https://www.instagram.com/youth_soul4k/" target="_blank" rel="noreferrer">@youth_soul4k</a></p><p>E-mail: <a href="mailto:youthsoul4k@gmail.com">youthsoul4k@gmail.com</a></p><p>Sede: Vila Olímpia, São Paulo - SP</p><div className="coffee">🌱 Venha tomar um café acolhedor conosco!</div></div></div><div className="squad-names"><b>Criado com carinho pelo Squad 4K</b><span>Ana Laura Paulino Oliveira</span><span>Eloize Oliveira Müzel</span><span>Isabelly Oliveira do Carmo</span><span>Maria Eduarda da Silva Dias</span></div><div className="copyright">© 2026 Youth Soul. Todos os direitos reservados. Feito para inspirar novas trajetórias.</div></footer> }
 function Button({ children, href = '#', light = false }) { return <a className={`btn ${light ? 'btn-light' : 'btn-primary'}`} href={href}>{children}<ArrowRight size={15} /></a> }
 function SectionTitle({ eyebrow, title, sub }) { return <div className="section-title"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{sub && <p>{sub}</p>}</div> }
@@ -804,15 +863,17 @@ function Shop() {
     const [checkout, setCheckout] = useState(false);
     const [orderSent, setOrderSent] = useState(false);
 
-        const [user, setUser] = useState(null);
-    const [authOpen, setAuthOpen] = useState(false);
-    const [authMode, setAuthMode] = useState('login');
-    const [authEmail, setAuthEmail] = useState('');
-    const [authPassword, setAuthPassword] = useState('');
-    const [authMessage, setAuthMessage] = useState('');
-    const [authLoading, setAuthLoading] = useState(false);
-    const [pendingProduct, setPendingProduct] = useState(null);
-    const [cartLoading, setCartLoading] = useState(false);
+  const {
+    user,
+    setAuthOpen,
+    setAuthMode,
+    setAuthMessage,
+    pendingProduct,
+    setPendingProduct,
+    handleAuth
+} = useContext(AuthContext);
+
+const [cartLoading, setCartLoading] = useState(false);
 
         const loadCart = async (currentUser) => {
         if (!currentUser) {
@@ -845,44 +906,12 @@ function Shop() {
     };
 
     useEffect(() => {
-        let active = true;
-
-        const initializeAuth = async () => {
-            const { data, error } = await supabase.auth.getSession();
-
-            if (error) {
-                console.error('Erro ao recuperar sessão:', error.message);
-                return;
-            }
-
-            if (active && data.session?.user) {
-                setUser(data.session.user);
-                await loadCart(data.session.user);
-            }
-        };
-
-        initializeAuth();
-
-        const { data: authListener } = supabase.auth.onAuthStateChange(
-            (event, session) => {
-                if (!active) return;
-
-                const currentUser = session?.user ?? null;
-                setUser(currentUser);
-
-                if (currentUser) {
-                    loadCart(currentUser);
-                } else {
-                    setCart([]);
-                }
-            }
-        );
-
-        return () => {
-            active = false;
-            authListener.subscription.unsubscribe();
-        };
-    }, []);
+    if (user) {
+        loadCart(user);
+    } else {
+        setCart([]);
+    }
+}, [user]);
         const add = async (product, currentUser = user) => {
         if (!currentUser) {
             setPendingProduct(product);
@@ -940,6 +969,13 @@ function Shop() {
         setCheckout(false);
         setOrderSent(false);
     };
+        useEffect(() => {
+        if (user && pendingProduct) {
+            const product = pendingProduct;
+            setPendingProduct(null);
+            add(product, user);
+        }
+    }, [user, pendingProduct]);
 
         const changeQuantity = async (name, amount) => {
         if (!user) return;
@@ -998,96 +1034,86 @@ function Shop() {
         setCartLoading(false);
     };
 
-        const handleAuth = async (e) => {
-        e.preventDefault();
-
-        setAuthLoading(true);
-        setAuthMessage('');
-
-        try {
-            if (authMode === 'login') {
-                const { data, error } = await supabase.auth.signInWithPassword({
-                    email: authEmail,
-                    password: authPassword
-                });
-
-                if (error) throw error;
-
-                setUser(data.user);
-                await loadCart(data.user);
-
-                const productToAdd = pendingProduct;
-
-                setPendingProduct(null);
-                setAuthOpen(false);
-                setAuthPassword('');
-
-                if (productToAdd) {
-                    await add(productToAdd, data.user);
-                }
-            } else {
-                const { data, error } = await supabase.auth.signUp({
-                    email: authEmail,
-                    password: authPassword
-                });
-
-                if (error) throw error;
-
-                if (data.session && data.user) {
-                    setUser(data.user);
-                    await loadCart(data.user);
-
-                    const productToAdd = pendingProduct;
-
-                    setPendingProduct(null);
-                    setAuthOpen(false);
-                    setAuthPassword('');
-
-                    if (productToAdd) {
-                        await add(productToAdd, data.user);
-                    }
-                } else {
-                    setAuthMessage(
-                        'Cadastro realizado! Confira seu e-mail para confirmar a conta. Depois, entre para adicionar o produto.'
-                    );
-                    setAuthMode('login');
-                    setAuthPassword('');
-                }
-            }
-        } catch (error) {
-            setAuthMessage(error.message);
-        } finally {
-            setAuthLoading(false);
-        }
-    };
+        
     const totalItems = cart.reduce(
-        (total, item) => total + item.quantity, 0
-    );
+    (total, item) => total + item.quantity, 0
+);
 
-        const confirmOrder = async (e) => {
-        e.preventDefault();
+const totalPrice = cart.reduce(
+    (total, item) => {
+        const price = Number(String(item.price).replace(',', '.'));
+        return total + (price * item.quantity);
+    },
+    0
+);
 
-        if (cart.length === 0 || !user) return;
+const formatPrice = (value) =>
+    value.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
 
-        setCartLoading(true);
+       
+const confirmOrder = async (e) => {
+    e.preventDefault();
 
-        const { error } = await supabase
+    if (cart.length === 0 || !user) return;
+
+    const formData = new FormData(e.currentTarget);
+
+    const orderItems = cart.map(item => {
+        const price = Number(
+            String(item.price).replace(',', '.')
+        );
+
+        return {
+            name: item.name,
+            price: price,
+            quantity: item.quantity,
+            subtotal: Number((price * item.quantity).toFixed(2))
+        };
+    });
+
+    setCartLoading(true);
+
+    try {
+        const { error: orderError } = await supabase
+            .from('orders')
+            .insert({
+                user_id: user.id,
+                customer_name: formData.get('customer_name'),
+                customer_email: formData.get('customer_email'),
+                customer_phone: formData.get('customer_phone'),
+                payment_method: formData.get('payment_method'),
+                delivery_address: formData.get('delivery_address'),
+                items: orderItems,
+                total: Number(totalPrice.toFixed(2))
+            });
+
+        if (orderError) throw orderError;
+
+        const { error: cartError } = await supabase
             .from('cart_items')
             .delete()
             .eq('user_id', user.id);
 
-        if (error) {
-            console.error('Erro ao finalizar pedido:', error.message);
-            alert('Não foi possível finalizar o pedido. Tente novamente.');
-            setCartLoading(false);
-            return;
+        if (cartError) {
+            console.error('Erro ao limpar sacola:', cartError.message);
+            alert('Pedido salvo, mas não foi possível limpar a sacola.');
         }
 
         setOrderSent(true);
         setCheckout(false);
         setCart([]);
+
+    } catch (error) {
+        console.error('Erro ao registrar pedido:', error.message);
+        alert('Não foi possível registrar o pedido: ' + error.message);
+    } finally {
         setCartLoading(false);
-    };
+    }
+};
+
 
     return <>
         <div className="shop-banner wrap">
@@ -1206,8 +1232,17 @@ function Shop() {
                                 <img src={item.photo} alt={item.name} />
 
                                 <div className="cart-item-info">
-                                    <h3>{item.name}</h3>
-                                    <span>{item.price}</span>
+    <h3>{item.name}</h3>
+
+    <span>
+        Preço unitário: {formatPrice(Number(String(item.price).replace(',', '.')))}
+    </span>
+
+    <p>
+        Subtotal: <b>
+            {formatPrice(Number(String(item.price).replace(',', '.')) * item.quantity)}
+        </b>
+    </p>
 
                                     <div className="cart-quantity">
                                         <button
@@ -1244,7 +1279,7 @@ function Shop() {
                     <div className="cart-summary">
                         <h3>Resumo da sacola</h3>
                         <p>Total de itens: <b>{totalItems}</b></p>
-                        <p>Valores: <b>A definir</b></p>
+                      <p>Valor total: <b>{formatPrice(totalPrice)}</b></p>
 
                         <button
                             type="button"
@@ -1266,29 +1301,65 @@ function Shop() {
                     <p>Preencha seus dados para registrar seu pedido demonstrativo.</p>
                 </div>
 
-                <form
-                    className="contact-form"
-                    onSubmit={confirmOrder}
-                >
+<div className="cart-summary checkout-summary">
+    <h3>Resumo do seu pedido 🛍️</h3>
+
+    {cart.map(item => {
+        const price = Number(String(item.price).replace(',', '.'));
+
+        return (
+            <p key={item.name}>
+                {item.name} × {item.quantity}
+                <b>{formatPrice(price * item.quantity)}</b>
+            </p>
+        );
+    })}
+
+    <hr />
+
+    <h3>
+        Total: {formatPrice(totalPrice)}
+    </h3>
+</div>
+
+<form
+    className="contact-form"
+    onSubmit={confirmOrder}
+>
                     <div className="form-grid">
                         <label>
                             Nome completo *
-                            <input required placeholder="Seu nome" />
+                            <input
+    name="customer_name"
+    required
+    placeholder="Seu nome"
+/>
                         </label>
 
                         <label>
-                            E-mail *
-                            <input required type="email" placeholder="voce@email.com" />
-                        </label>
+    E-mail *
+    <input
+        required
+        type="email"
+        name="customer_email"
+        value={user?.email || ''}
+        readOnly
+    />
+</label>
 
                         <label>
                             Telefone / WhatsApp *
-                            <input required type="tel" placeholder="(11) 99999-9999" />
+                            <input
+    name="customer_phone"
+    required
+    type="tel"
+    placeholder="(11) 99999-9999"
+/>
                         </label>
 
                         <label>
                             Forma de pagamento desejada
-                            <select defaultValue="A combinar">
+                            <select name="payment_method" defaultValue="A combinar">
                                 <option>A combinar</option>
                                 <option>Pix (não processado)</option>
                                 <option>Cartão (não processado)</option>
@@ -1298,9 +1369,10 @@ function Shop() {
                         <label className="full">
                             Endereço de entrega
                             <textarea
-                                rows="3"
-                                placeholder="Endereço, número, bairro, cidade e CEP"
-                            />
+    name="delivery_address"
+    rows="3"
+    placeholder="Endereço, número, bairro, cidade e CEP"
+/>
                         </label>
                     </div>
 
@@ -1372,106 +1444,342 @@ function Shop() {
                 </p>
             </div>
         </div>
-              {authOpen && (
-            <div className="auth-overlay">
-                <section className="auth-modal">
-                    <button
-                        type="button"
-                        className="auth-close"
-                        onClick={() => {
-                            setAuthOpen(false);
-                            setAuthMessage('');
-                        }}
-                        aria-label="Fechar"
-                    >
-                        <X size={22} />
-                    </button>
-
-                    <span className="eyebrow">💗 LOJA ALMA LIVRE</span>
-
-                    <h2>
-                        {authMode === 'login'
-                            ? 'Entre na sua conta'
-                            : 'Crie sua conta'}
-                    </h2>
-
-                    <p>
-                        Entre ou cadastre-se para salvar sua sacola e continuar
-                        apoiando a Youth Soul.
-                    </p>
-
-                    <form onSubmit={handleAuth}>
-                        <label>
-                            E-mail
-                            <input
-                                type="email"
-                                value={authEmail}
-                                onChange={e => setAuthEmail(e.target.value)}
-                                placeholder="seuemail@exemplo.com"
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            Senha
-                            <input
-                                type="password"
-                                value={authPassword}
-                                onChange={e => setAuthPassword(e.target.value)}
-                                placeholder="Digite sua senha"
-                                minLength={6}
-                                required
-                            />
-                        </label>
-
-                        {authMessage && (
-                            <p className="auth-message">
-                                {authMessage}
-                            </p>
-                        )}
-
-                        <button
-                            type="submit"
-                            className="btn btn-primary full"
-                            disabled={authLoading}
-                        >
-                            {authLoading
-                                ? 'Aguarde...'
-                                : authMode === 'login'
-                                    ? 'Entrar na minha conta'
-                                    : 'Criar minha conta'}
-                        </button>
-                    </form>
-
-                    <div className="auth-switch">
-                        {authMode === 'login'
-                            ? 'Ainda não tem uma conta?'
-                            : 'Já possui uma conta?'}
-
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setAuthMode(
-                                    authMode === 'login' ? 'signup' : 'login'
-                                );
-                                setAuthMessage('');
-                            }}
-                        >
-                            {authMode === 'login'
-                                ? 'Cadastre-se'
-                                : 'Fazer login'}
-                        </button>
-                    </div>
-                </section>
-            </div>
-        )}
         
     </>;
+}
+
+function MyOrders() {
+    const { user } = useContext(AuthContext);
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        async function loadOrders() {
+            if (!user) {
+                setLoading(false);
+                return;
+            }
+
+            const { data, error } = await supabase
+                .from('orders')
+                .select('*')
+                .eq('user_id', user.id)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                setError('Não foi possível carregar seus pedidos.');
+                console.error(error.message);
+            } else {
+                setOrders(data || []);
+            }
+
+            setLoading(false);
+        }
+
+        loadOrders();
+    }, [user]);
+
+    const formatPrice = value =>
+        Number(value).toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        });
+
+    return (
+        <>
+            <PageHero
+                eyebrow="💗 SUA JORNADA NA ALMA LIVRE"
+                title={<>Meus <span>Pedidos!</span> 🛍️</>}
+                sub="Acompanhe suas compras e veja como seu apoio transforma vidas."
+            />
+
+            <section className="section wrap">
+                {loading ? (
+                    <p>Carregando seus pedidos...</p>
+                ) : error ? (
+                    <p>{error}</p>
+                ) : orders.length === 0 ? (
+                    <div className="empty-cart">
+                        <span>🛍️</span>
+                        <h3>Você ainda não fez pedidos!</h3>
+                        <p>Explore a Loja Alma Livre e conheça nossos produtos.</p>
+                        <a href="/loja" className="btn btn-primary">
+                            Visitar loja
+                        </a>
+                    </div>
+                ) : (
+                    <div className="orders-list">
+                        {orders.map(order => (
+                            <article className="cart-summary" key={order.id}>
+                                <h3>
+                                    Pedido de {new Date(order.created_at).toLocaleDateString('pt-BR')}
+                                </h3>
+
+                                <p>
+                                    Status: <b>{order.status}</b>
+                                </p>
+
+                                {order.items.map((item, index) => (
+                                    <p key={index}>
+                                        {item.name} × {item.quantity}
+                                        {' — '}
+                                        {formatPrice(item.subtotal)}
+                                    </p>
+                                ))}
+
+                                <hr />
+
+                                <h3>Total: {formatPrice(order.total)}</h3>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
+        </>
+    );
 }
 
 function Contact() { let [faq, setFaq] = useState(-1); let questions = ['A Youth Soul realiza adoções diretamente?', 'Como meu negócio pode oferecer vagas de emprego ou estágio?', 'Para onde vai o valor das compras na Loja Alma Livre?', 'Preciso morar em São Paulo para ser voluntário(a)?']; let answers = ['Não. A Youth Soul atua no acolhimento, apoio e fortalecimento de vínculos, respeitando os processos legais e as instituições responsáveis.', 'Sua empresa pode entrar em contato conosco para cadastrar oportunidades afirmativas e conhecer nosso programa de preparação profissional.', '100% do lucro líquido é revertido para ações de moradia, capacitação e autonomia juvenil.', 'Não necessariamente! Entre em contato para conhecer as possibilidades de colaboração presencial e online.']; return <><PageHero eyebrow="💛 Estamos Prontos para Ouvir Você" title={<>Entre em Contato <span>Conosco!</span> 💌</>} sub="Seja para tirar dúvidas, propor uma parceria dos sonhos, voluntariar-se ou apenas mandar um abraço caloroso — sua palavra suaque nossos corações." /><section className="contact-grid wrap"><form className="contact-form" onSubmit={e => { e.preventDefault(); alert('Mensagem enviada! Obrigado pelo carinho 💗') }}><h2>💌 Deixe seu recado carinhoso</h2><p>Prometemos ler cada linha com um sorriso no rosto.</p><div className="form-grid"><label>Como prefere ser chamado? *<input required placeholder="Ex: Clara Silva ou Tia Clara 💗" /></label><label>Seu melhor e-mail *<input required type="email" placeholder="nome@exemplo.com.br" /></label><label>Telefone / WhatsApp<input placeholder="(11) 99999-9999" /></label><label>Motivo do contato *<select required><option value="">Selecione uma opção...</option><option>Dúvidas</option><option>Parcerias</option><option>Voluntariado</option><option>Imprensa</option></select></label><label className="full">Sua mensagem carinhosa *<textarea required rows="4" placeholder="Escreva aqui com todo o seu coração..." /></label></div><label className="check"><input type="checkbox" /> Aceito receber novidades e histórias de superação.</label><button className="btn btn-pink full">Enviar Mensagem com Amor 💌</button></form><aside className="contact-aside"><h2>Fale Conosco Diretamente</h2><p>Estamos a uma mensagem de distância!</p><a className="contact-line" href="mailto:youthsoul4k@gmail.com"><Mail /> E-mail Oficial <b>youthsoul4k@gmail.com</b></a><a className="contact-line" href="https://www.instagram.com/youth_soul4k/" target="_blank" rel="noreferrer"><AtSign /> Instagram <b>@youth_soul4k</b></a><a className="contact-line" href="https://wa.me/5515992552496" target="_blank" rel="noreferrer"><Send /> WhatsApp <b>(15) 99255-2496</b></a><div className="contact-line"><MapPin /> Nossa Sede <b>Vila Olímpia, São Paulo - SP</b></div><div className="map-frame"><iframe title="Mapa da sede da Youth Soul na Vila Olímpia, São Paulo" src="https://www.google.com/maps?q=Vila%20Ol%C3%ADmpia%2C%20S%C3%A3o%20Paulo%20-%20SP&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><a href="https://www.google.com/maps/search/?api=1&query=Vila+Olimpia+Sao+Paulo+SP" target="_blank" rel="noreferrer">Abrir mapa no Google Maps ↗</a></div></aside></section><section className="section wrap"><SectionTitle eyebrow="Tire Suas Dúvidas" title="Perguntas Frequentes 💡" sub="Respostas simples e transparentes para as curiosidades mais comuns sobre nosso propósito." /><div className="faq">{questions.map((q, i) => <div className="faq-item"><button onClick={() => setFaq(faq === i ? -1 : i)}><span>{String(i + 1).padStart(2, '0')}</span>{q}<ChevronDown /></button>{faq === i && <p>{answers[i]}</p>}</div>)}</div></section><section className="cta wrap"><span className="eyebrow">💬 ESTAMOS AQUI PARA CONVERSAR</span><h2>Ainda ficou com alguma dúvida?</h2><p>Fale diretamente com a nossa equipe pelo WhatsApp ou acompanhe a Youth Soul no Instagram.</p><div className="actions center"><a className="btn btn-primary" href="https://wa.me/5515992552496" target="_blank" rel="noreferrer">Conversar pelo WhatsApp <Send size={15} /></a><a className="btn btn-light" href="https://www.instagram.com/youth_soul4k/" target="_blank" rel="noreferrer">Instagram da Youth Soul <AtSign size={15} /></a></div></section></> }
 function PageHero({ eyebrow, title, sub }) { return <section className="page-hero wrap"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{sub}</p></section> }
 function CTA({ title }) { return <section className="cta wrap"><span className="eyebrow">🌟 VENHA SER NOSSO ALIADO DE FUTURO</span><h2>{title}</h2><p>Cada parceria é uma semente de dignidade que germina em forma de estudo, acolhimento, sorriso e autonomia.</p><div className="actions center"><Button href="/contato">Quero fazer parte 💗</Button><Button href="/parceiros" light>Conhecer parcerias</Button></div></section> }
 function ProductMini({ p }) { return <article className="mini-product"><img src={p.photo} /><div><span className="eyebrow">{p.tag}</span><h3>{p.name}</h3><p>{p.desc}</p><b className="price">{p.price}</b><a href="/loja">Quero Apoiar →</a></div></article> }
-function App() { let path = location.pathname; let Page = path === '/quem-somos' ? About : path === '/iniciativas' ? Initiatives : path === '/apoio-aos-jovens' ? Support : path === '/parceiros' ? Partners : path === '/loja' ? Shop : path === '/contato' ? Contact : Home; return <><Header /><main><Page /></main><Footer /><a className="floating-heart" href="/contato">💗</a></> }
+
+function App() {
+    const [user, setUser] = useState(null);
+    const [authOpen, setAuthOpen] = useState(false);
+    const [authMode, setAuthMode] = useState('login');
+    const [authEmail, setAuthEmail] = useState('');
+    const [authName, setAuthName] = useState('');
+    const [authPassword, setAuthPassword] = useState('');
+    const [authMessage, setAuthMessage] = useState('');
+    const [authLoading, setAuthLoading] = useState(false);
+    const [pendingProduct, setPendingProduct] = useState(null);
+
+    useEffect(() => {
+        let active = true;
+
+        const initializeAuth = async () => {
+            const { data, error } = await supabase.auth.getSession();
+
+            if (error) {
+                console.error('Erro ao recuperar sessão:', error.message);
+                return;
+            }
+
+            if (active) {
+                setUser(data.session?.user ?? null);
+            }
+        };
+
+        initializeAuth();
+
+        const { data: authListener } = supabase.auth.onAuthStateChange(
+            (_event, session) => {
+                if (active) {
+                    setUser(session?.user ?? null);
+                }
+            }
+        );
+
+        return () => {
+            active = false;
+            authListener.subscription.unsubscribe();
+        };
+    }, []);
+    
+const handleAuth = async (e) => {
+    e.preventDefault();
+
+    setAuthLoading(true);
+    setAuthMessage('');
+
+    try {
+        if (authMode === 'login') {
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: authEmail,
+                password: authPassword
+            });
+
+            if (error) throw error;
+
+            setUser(data.user);
+            setAuthOpen(false);
+            setAuthPassword('');
+        } else {
+           const { data, error } = await supabase.auth.signUp({
+    email: authEmail,
+    password: authPassword,
+    options: {
+        data: {
+            full_name: authName.trim()
+        }
+    }
+});
+            if (error) throw error;
+
+            if (data.session && data.user) {
+                setUser(data.user);
+                setAuthOpen(false);
+                setAuthPassword('');
+            } else {
+                setAuthMessage(
+                    'Cadastro realizado! Confira seu e-mail para confirmar a conta. Depois, entre para adicionar o produto.'
+                );
+                setAuthMode('login');
+                setAuthPassword('');
+            }
+        }
+    } catch (error) {
+        setAuthMessage(error.message);
+    } finally {
+        setAuthLoading(false);
+    }
+};
+
+    let path = location.pathname;
+
+    let Page =
+        path === '/quem-somos' ? About :
+        path === '/iniciativas' ? Initiatives :
+        path === '/apoio-aos-jovens' ? Support :
+        path === '/parceiros' ? Partners :
+        path === '/loja' ? Shop :
+        path === '/meus-pedidos' ? MyOrders :
+        path === '/contato' ? Contact :
+        Home;
+
+    return (
+        <AuthContext.Provider value={{
+            user,
+            setUser,
+            authOpen,
+            setAuthOpen,
+            authMode,
+            setAuthMode,
+            authEmail,
+            setAuthEmail,
+            authName,
+            setAuthName,
+            authPassword,
+            setAuthPassword,
+            authMessage,
+            setAuthMessage,
+            authLoading,
+            setAuthLoading,
+            pendingProduct,
+            setPendingProduct,
+            handleAuth
+        }}>
+            <Header />
+            <main><Page /></main>
+            <Footer />
+            <a className="floating-heart" href="/contato">💗</a>
+            {authOpen && (
+    <div className="auth-overlay">
+        <section className="auth-modal">
+            <button
+                type="button"
+                className="auth-close"
+                onClick={() => {
+                    setAuthOpen(false);
+                    setAuthMessage('');
+                }}
+                aria-label="Fechar"
+            >
+                <X size={22} />
+            </button>
+
+            <span className="eyebrow">💗 LOJA ALMA LIVRE</span>
+
+            <h2>
+                {authMode === 'login'
+                    ? 'Entre na sua conta'
+                    : 'Crie sua conta'}
+            </h2>
+
+            <p>
+                Entre ou cadastre-se para salvar sua sacola e continuar
+                apoiando a Youth Soul.
+            </p>
+
+            <form onSubmit={handleAuth}>
+              {authMode === 'signup' && (
+    <label>
+        Nome completo
+        <input
+            type="text"
+            value={authName}
+            onChange={e => setAuthName(e.target.value)}
+            placeholder="Digite seu nome"
+            required
+        />
+    </label>
+)}
+                <label>
+                    E-mail
+                    <input
+                        type="email"
+                        value={authEmail}
+                        onChange={e => setAuthEmail(e.target.value)}
+                        placeholder="seuemail@exemplo.com"
+                        required
+                    />
+                </label>
+
+                <label>
+                    Senha
+                    <input
+                        type="password"
+                        value={authPassword}
+                        onChange={e => setAuthPassword(e.target.value)}
+                        placeholder="Digite sua senha"
+                        minLength={6}
+                        required
+                    />
+                </label>
+
+                {authMessage && (
+                    <p className="auth-message">{authMessage}</p>
+                )}
+
+                <button
+                    type="submit"
+                    className="btn btn-primary full"
+                    disabled={authLoading}
+                >
+                    {authLoading
+                        ? 'Aguarde...'
+                        : authMode === 'login'
+                            ? 'Entrar na minha conta'
+                            : 'Criar minha conta'}
+                </button>
+            </form>
+
+            <div className="auth-switch">
+                {authMode === 'login'
+                    ? 'Ainda não tem uma conta?'
+                    : 'Já possui uma conta?'}
+
+                <button
+                    type="button"
+                    onClick={() => {
+                        setAuthMode(
+                            authMode === 'login' ? 'signup' : 'login'
+                        );
+                        setAuthMessage('');
+                    }}
+                >
+                    {authMode === 'login'
+                        ? 'Cadastre-se'
+                        : 'Fazer login'}
+                </button>
+            </div>
+        </section>
+    </div>
+)}
+        </AuthContext.Provider>
+    );
+}
+
 createRoot(document.getElementById('root')).render(<App />);
